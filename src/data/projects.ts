@@ -135,6 +135,7 @@ export const projects: Project[] = [
   {
     id: 'zelasp',
     title: 'ZelaSP',
+    hidden: true,
     badge: { pt: 'Estudo de caso', en: 'Case study' },
     summary: {
       pt: 'Um sistema web em que a pessoa marca no mapa um problema de infraestrutura da cidade, com foto, e quem cuida da cidade acompanha e prioriza os pedidos. É um estudo de caso técnico.',

@@ -18,7 +18,7 @@ const labels = {
   en: { problem: 'Problem', decisions: 'Technical decisions', limits: 'Limits', result: 'Result', tech: 'Technologies', repo: 'on GitHub', newTab: ' (opens in a new tab)', demo: 'Demo', apk: 'Download APK', video: 'Video', soon: 'Screenshot coming soon' },
 }[lang];
 
-const { title, badge, badgeTone, summary, problem, decisions, limits, result, tech, githubUrl, demo, apk, video, screenshots, screenshotSlot } = project;
+const { title, badge, badgeTone, summary, problem, decisions, limits, result, tech, githubUrl, demo, apk, video, screenshots, screenshotSlot, demoVideo } = project;
 ---
 
 <article class="case" id={project.id}>
@@ -39,6 +39,15 @@ const { title, badge, badgeTone, summary, problem, decisions, limits, result, te
 
   <ProjectFigure project={project} lang={lang} />
   {project.id === 'sp156-mcp' && <Sp156Chart lang={lang} />}
+
+  {demoVideo && (
+    <figure class="figure demo-video">
+      <video controls muted playsinline preload="none" poster={demoVideo.poster} width={demoVideo.width} height={demoVideo.height} aria-describedby={`${project.id}-demo-desc`}>
+        <source src={demoVideo.src} type="video/mp4" />
+      </video>
+      <figcaption id={`${project.id}-demo-desc`}>{demoVideo.caption[lang]}</figcaption>
+    </figure>
+  )}
 
   {screenshots?.length ? (
     <figure class="figure shots">

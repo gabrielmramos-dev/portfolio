@@ -707,6 +707,24 @@ img {
   width: 100%;
 }
 
+.figure img[height] {
+  height: auto;
+}
+
+.demo-video video {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #000;
+}
+
+.demo-video figcaption {
+  padding: 10px 12px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
 .figure-placeholder {
   display: flex;
   align-items: center;
@@ -826,6 +844,32 @@ img {
   font-family: var(--font-mono);
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
+}
+
+.dchart-themes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  font-size: 0.875rem;
+}
+
+.dchart-theme-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.dchart-theme-bar {
+  height: 12px;
+  border-radius: var(--radius);
+  background: var(--link);
+}
+
+.dchart-theme-row .dchart-value {
+  margin-left: 0;
 }
 
 .dchart-note {

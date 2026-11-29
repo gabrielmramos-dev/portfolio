@@ -11,39 +11,44 @@ const locale = lang === 'pt' ? 'pt-BR' : 'en-US';
 const fmt = (n: number, digits = 0) =>
   n.toLocaleString(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
-const { totalRows, duplicateRatePct, status } = sp156Data;
+const { totalRows, distinctRows, repeatedRows, repeatedRatePct, status, topThemes } = sp156Data;
 const quarter = sp156Data.quarter[lang];
-const uniquePct = +(100 - duplicateRatePct).toFixed(2);
+const distinctPct = +(100 - repeatedRatePct).toFixed(2);
+const themeMax = topThemes[0].rows;
 
 const copy = {
   pt: {
-    headline: 'Quase metade das linhas do SP156 são duplicatas exatas',
-    sub: `${fmt(duplicateRatePct, 2)}% das ${fmt(totalRows)} linhas do ${quarter}.`,
-    duplicate: 'Duplicatas exatas',
-    other: 'Demais linhas',
+    headline: 'Mais da metade das linhas do SP156 repete outra linha idêntica',
+    sub: `${fmt(repeatedRows)} de ${fmt(totalRows)} linhas do ${quarter}: só ${fmt(distinctRows)} combinações são distintas nas 10 colunas guardadas.`,
+    duplicate: 'Repetem outra linha',
+    other: 'Combinações distintas',
     statusTitle: 'Status das mesmas linhas',
-    note: 'Os dados não têm ID de protocolo, então não dá para deduplicar: a contagem é de linhas registradas, não de problemas distintos. O status é um retrato de data desconhecida.',
+    themesTitle: 'Os cinco temas com mais linhas',
+    themesAria: 'Os cinco temas com mais linhas, com os valores listados abaixo.',
+    note: 'Os dados não têm ID de protocolo, então não dá para deduplicar: a contagem é de linhas registradas, não de pessoas ou problemas. O status é um retrato de data desconhecida, e os números valem só para o 1º trimestre de 2025.',
     source: 'Fonte: docs/DATA.md do projeto',
     newTab: ' (abre em nova aba)',
-    barAria: (dup: string, rest: string) => `Duplicatas exatas: ${dup}. Demais linhas: ${rest}.`,
+    barAria: (dup: string, rest: string) => `Linhas que repetem outra: ${dup}. Combinações distintas: ${rest}.`,
     statusAria: 'Distribuição das linhas por status, com os valores listados abaixo.',
   },
   en: {
-    headline: 'Almost half of the SP156 rows are exact duplicates',
-    sub: `${fmt(duplicateRatePct, 2)}% of the ${fmt(totalRows)} rows in ${quarter}.`,
-    duplicate: 'Exact duplicates',
-    other: 'Other rows',
+    headline: 'More than half of the SP156 rows repeat another identical row',
+    sub: `${fmt(repeatedRows)} of the ${fmt(totalRows)} rows in ${quarter}: only ${fmt(distinctRows)} combinations are distinct across the 10 stored columns.`,
+    duplicate: 'Repeat another row',
+    other: 'Distinct combinations',
     statusTitle: 'Status of the same rows',
-    note: 'The data has no protocol ID, so it cannot be deduplicated: counts are registered rows, not distinct problems. The status is a snapshot of unknown date.',
+    themesTitle: 'The five themes with the most rows',
+    themesAria: 'The five themes with the most rows, with the values listed below.',
+    note: 'The data has no protocol ID, so it cannot be deduplicated: counts are registered rows, not people or problems. The status is a snapshot of unknown date, and the numbers only cover Q1 2025.',
     source: 'Source: the project’s docs/DATA.md',
     newTab: ' (opens in a new tab)',
-    barAria: (dup: string, rest: string) => `Exact duplicates: ${dup}. Other rows: ${rest}.`,
+    barAria: (dup: string, rest: string) => `Rows that repeat another: ${dup}. Distinct combinations: ${rest}.`,
     statusAria: 'Distribution of rows by status, with the values listed below.',
   },
 }[lang];
 
-const dupLabel = `${fmt(duplicateRatePct, 2)}%`;
-const restLabel = `${fmt(uniquePct, 2)}%`;
+const dupLabel = `${fmt(repeatedRatePct, 2)}%`;
+const restLabel = `${fmt(distinctPct, 2)}%`;
 ---
 
 <figure class="dchart">
@@ -53,10 +58,10 @@ const restLabel = `${fmt(uniquePct, 2)}%`;
   </figcaption>
 
   <div class="dchart-bar dchart-bar-main" role="img" aria-label={copy.barAria(dupLabel, restLabel)}>
-    <span class="dchart-seg dchart-dup" style={`flex-grow:${duplicateRatePct}`} aria-hidden="true">
+    <span class="dchart-seg dchart-dup" style={`flex-grow:${repeatedRatePct}`} aria-hidden="true">
       <b>{dupLabel}</b> {copy.duplicate}
     </span>
-    <span class="dchart-seg dchart-rest" style={`flex-grow:${uniquePct}`} aria-hidden="true">
+    <span class="dchart-seg dchart-rest" style={`flex-grow:${distinctPct}`} aria-hidden="true">
       <b>{restLabel}</b> {copy.other}
     </span>
   </div>
@@ -73,6 +78,19 @@ const restLabel = `${fmt(uniquePct, 2)}%`;
         <span class={`dchart-swatch dchart-s${i}`} aria-hidden="true"></span>
         {s.label[lang]}
         <span class="dchart-value">{fmt(s.rows)} ({fmt((s.rows / totalRows) * 100, 2)}%)</span>
+      </li>
+    ))}
+  </ul>
+
+  <p class="dchart-title">{copy.themesTitle}</p>
+  <ul class="dchart-themes" role="list" aria-label={copy.themesAria}>
+    {topThemes.map((t) => (
+      <li>
+        <span class="dchart-theme-label">{t.label[lang]}</span>
+        <span class="dchart-theme-row">
+          <span class="dchart-theme-bar" style={`width:${((t.rows / themeMax) * 100).toFixed(1)}%`} aria-hidden="true"></span>
+          <span class="dchart-value">{fmt(t.rows)}</span>
+        </span>
       </li>
     ))}
   </ul>

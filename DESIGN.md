@@ -95,7 +95,7 @@ DESKTOP
 │               │                                       │
 │ Projetos      │ Projetos                              │
 │ Experiência   │ ─────────────────────────────────     │
-│ Formação      │ sp156-mcp   Em andamento  C#, .NET    │
+│ Formação      │ sp156-mcp   v0.2.0        C#, .NET    │
 │ Blog          │ ─────────────────────────────────     │
 │               │ SinalCerto  v1.0.0        RN, TS      │
 │               │ ─────────────────────────────────     │
@@ -119,7 +119,7 @@ e o de idioma ficam no rodapé da página.
 
 **Estudo de caso.** Estrutura fixa: figura, problema, decisões, limites, resultado, tecnologias. Os limites têm uma barra lateral de 2 px em `--warn`, o que marca a diferença entre decisão e limite.
 
-**Figura de dados.** Barras horizontais com rótulo direto e valores em texto, na cor `--link`. A tabela equivalente fica acessível para leitor de tela. O gráfico do sp156-mcp (duplicatas e status) continua, restilizado.
+**Figura de dados.** Barras horizontais com rótulo direto e valores em texto, na cor `--link`. A tabela equivalente fica acessível para leitor de tela. O gráfico do sp156-mcp (linhas repetidas, status e temas) continua, restilizado.
 
 **Atividade no GitHub.** Mapa de contribuições em uma rampa de `--link`, sem verde. Lista de eventos como linhas de tabela. Só repositórios em destaque.
 

@@ -97,7 +97,13 @@ const copy = {
           <a href={`${routes.projects[lang]}#${p.id}`}>{copy.caseStudy}<span class="sr-only">: {p.title}</span></a>
         </div>
         <p class="case-summary">{p.summary[lang]}</p>
-        <ProjectFigure project={p} lang={lang} />
+        {p.cover ? (
+          <figure class="figure">
+            <img src={p.cover.src} alt={p.cover.alt[lang]} width={p.cover.width} height={p.cover.height} loading="lazy" decoding="async" />
+          </figure>
+        ) : (
+          <ProjectFigure project={p} lang={lang} />
+        )}
         <p class="case-tech">{p.tech.slice(0, 5).join(', ')}</p>
       </article>
     ))}

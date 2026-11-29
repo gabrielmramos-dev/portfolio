@@ -1,0 +1,28 @@
+# Reconstrói o site uma vez por dia na Vercel, para a seção "Atividade nos projetos"
+# buscar de novo o último commit de cada repositório (src/lib/github.ts roda só no build).
+# Precisa do secret VERCEL_DEPLOY_HOOK: a URL de um Deploy Hook da Vercel
+# (projeto > Settings > Git > Deploy Hooks, branch main).
+name: Reconstrução diária
+
+on:
+  schedule:
+    - cron: '0 9 * * *' # 09:00 UTC, 06:00 em Brasília
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Chamar o Deploy Hook da Vercel
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::error::Secret VERCEL_DEPLOY_HOOK não configurado."
+            exit 1
+          fi
+          curl -fsS -X POST "$HOOK" -o /dev/null
+          echo "Deploy pedido à Vercel."

@@ -99,7 +99,7 @@ const copy = {
         <p class="case-summary">{p.summary[lang]}</p>
         {p.cover ? (
           <figure class="figure">
-            <img src={p.cover.src} alt={p.cover.alt[lang]} width={p.cover.width} height={p.cover.height} loading="lazy" decoding="async" />
+            <img src={p.cover.src[lang]} alt={p.cover.alt[lang]} width={p.cover.width} height={p.cover.height} loading="lazy" decoding="async" />
           </figure>
         ) : (
           <ProjectFigure project={p} lang={lang} />

@@ -42,8 +42,8 @@ const { title, badge, badgeTone, summary, problem, decisions, limits, result, te
 
   {demoVideo && (
     <figure class="figure demo-video">
-      <video controls muted playsinline preload="none" poster={demoVideo.poster} width={demoVideo.width} height={demoVideo.height} aria-describedby={`${project.id}-demo-desc`}>
-        <source src={demoVideo.src} type="video/mp4" />
+      <video controls muted playsinline preload="none" poster={demoVideo.poster[lang]} width={demoVideo.width} height={demoVideo.height} aria-describedby={`${project.id}-demo-desc`}>
+        <source src={demoVideo.src[lang]} type="video/mp4" />
       </video>
       <figcaption id={`${project.id}-demo-desc`}>{demoVideo.caption[lang]}</figcaption>
     </figure>

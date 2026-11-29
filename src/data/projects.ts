@@ -42,9 +42,9 @@ export interface Project {
   /** Espaço reservado enquanto não há captura de tela. O TODO ao lado descreve a captura necessária. */
   screenshotSlot?: { alt: Text };
   /** Imagem do card na página inicial. Sem ela, o card mostra a figura do estudo de caso. */
-  cover?: { src: string; width: number; height: number; alt: Text };
+  cover?: { src: Text; width: number; height: number; alt: Text };
   /** Vídeo de demonstração no estudo de caso. A legenda descreve o conteúdo, para quem não vê o vídeo. */
-  demoVideo?: { src: string; poster: string; width: number; height: number; caption: Text };
+  demoVideo?: { src: Text; poster: Text; width: number; height: number; caption: Text };
   featured?: boolean;
   /** Fora da lista pública por decisão editorial; o conteúdo fica guardado. */
   hidden?: boolean;
@@ -264,9 +264,9 @@ export const projects: Project[] = [
     },
     tech: ['C#', '.NET 10', 'MCP', 'SQLite', 'xUnit', 'ModelContextProtocol SDK', 'GitHub Actions'],
     githubUrl: 'https://github.com/gabrielmramos-dev/sp156-mcp',
-    // Capa e demo vêm de docs/assets do repositório (capa.png convertida para WebP; demo.mp4 sem alteração).
+    // Capa e demo vêm de docs/assets do repositório (capa.png e capa-en.png convertidas para WebP; demo.mp4 e demo-en.mp4 sem alteração).
     cover: {
-      src: '/projects/sp156-capa.webp',
+      src: { pt: '/projects/sp156-capa.webp', en: '/projects/sp156-capa-en.webp' },
       width: 1280,
       height: 640,
       alt: {
@@ -275,8 +275,8 @@ export const projects: Project[] = [
       },
     },
     demoVideo: {
-      src: '/projects/sp156-demo.mp4',
-      poster: '/projects/sp156-capa.webp',
+      src: { pt: '/projects/sp156-demo.mp4', en: '/projects/sp156-demo-en.mp4' },
+      poster: { pt: '/projects/sp156-capa.webp', en: '/projects/sp156-capa-en.webp' },
       width: 1920,
       height: 1080,
       caption: {

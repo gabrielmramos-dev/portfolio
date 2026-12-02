@@ -28,12 +28,13 @@ const postHref = `${routes.blog[lang]}${latestPost.id}/`;
 
 const copy = {
   pt: {
-    title: 'Gabriel Ramos | Desenvolvedor .NET e IA aplicada',
+    title: 'Gabriel Ramos | Desenvolvedor Back-end .NET e IA aplicada',
     greeting: 'Olá, eu sou o Gabriel.',
+    role: 'Desenvolvedor Back-end .NET.',
     // Posicionamento A (em uso). B, full-stack, fica pronta: 'Desenvolvedor full-stack · .NET, TypeScript e IA aplicada'.
-    positioning: 'Desenvolvedor .NET · APIs, dados abertos e IA aplicada',
+    positioning: 'Software Engineer Intern na PRODAM · APIs, dados abertos e IA aplicada',
     techLine: 'C#/.NET · TypeScript · ASP.NET Core MVC · GCP (Vertex AI, BigQuery) · RAG e embeddings · xUnit',
-    lead: 'Software Developer Intern na PRODAM — empresa de tecnologia da Prefeitura de São Paulo. Trabalho com C#/.NET e IA generativa (Gemini e Claude, via Vertex AI) em um squad ágil, desenvolvendo serviços digitais para a cidade. Fora do trabalho, construo projetos próprios de back-end, APIs e dados abertos.',
+    lead: 'Software Engineer Intern na PRODAM, empresa de tecnologia da Prefeitura de São Paulo. Trabalho com back-end em C#/.NET e IA generativa (Gemini e Claude, via Vertex AI): mais de 80 work items em 8 meses, de APIs e busca semântica a jobs agendados e dashboards. Fora do trabalho, construo projetos próprios de back-end, APIs e dados abertos, como o sp156-mcp, de código aberto.',
     contact: 'Falar comigo',
     seeProjects: 'Ver projetos',
     projects: 'Projetos',
@@ -44,12 +45,13 @@ const copy = {
     allPosts: 'Ver todos os posts',
   },
   en: {
-    title: 'Gabriel Ramos | .NET Developer and Applied AI',
+    title: 'Gabriel Ramos | Backend .NET Developer and Applied AI',
     greeting: 'Hi, I’m Gabriel.',
+    role: 'Backend .NET Developer.',
     // Positioning A (in use). B, full-stack, is ready: 'Full-stack developer · .NET, TypeScript and applied AI'.
-    positioning: '.NET developer · APIs, open data and applied AI',
+    positioning: 'Software Engineer Intern at PRODAM · APIs, open data and applied AI',
     techLine: 'C#/.NET · TypeScript · ASP.NET Core MVC · GCP (Vertex AI, BigQuery) · RAG and embeddings · xUnit',
-    lead: 'Software Developer Intern at PRODAM, the technology company of the São Paulo City Hall. I work with C#/.NET and generative AI (Gemini and Claude, via Vertex AI) in an agile squad, building digital services for the city. Outside work, I build my own backend, API and open-data projects.',
+    lead: 'Software Engineer Intern at PRODAM, the technology company of the São Paulo City Hall. I work on C#/.NET backend and generative AI (Gemini and Claude, via Vertex AI): 80+ work items in 8 months, from APIs and semantic search to scheduled jobs and dashboards. Outside work, I build my own backend, API and open-data projects, such as the open-source sp156-mcp.',
     contact: 'Get in touch',
     seeProjects: 'See projects',
     projects: 'Projects',
@@ -70,7 +72,7 @@ const copy = {
   jsonLd={[person(origin), website(origin)]}
 >
   <section class="hero">
-    <h1>{copy.greeting}<br />Software Developer.</h1>
+    <h1>{copy.greeting}<br />{copy.role}</h1>
     <p class="positioning">{copy.positioning}</p>
     <p class="tech-line">{copy.techLine}</p>
     <div class="actions">

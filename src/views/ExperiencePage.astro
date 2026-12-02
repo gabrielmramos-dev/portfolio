@@ -14,9 +14,7 @@ interface Props {
 const { lang } = Astro.props;
 const origin = Astro.site!.origin;
 
-const month = (iso: string) =>
-  new Date(`${iso}-01T00:00:00Z`).toLocaleDateString(lang === 'pt' ? 'pt-BR' : 'en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-const { count, from, until } = site.prodamWorkItems;
+const { count } = site.prodamWorkItems;
 
 // Fonte: o próprio Gabriel (texto do LinkedIn, conferido por ele). Termos em geral, sem nomes internos
 // de projeto, IDs de nuvem ou códigos de tarefa.
@@ -24,11 +22,11 @@ const copy = {
   pt: {
     title: 'Experiência Profissional | Gabriel Ramos',
     description:
-      'Experiência de Gabriel Ramos: Software Developer Intern na PRODAM (C#/.NET, IA generativa com RAG e streaming, MongoDB, BigQuery) e instrutor de informática e desenvolvedor na Microlins.',
+      'Experiência de Gabriel Ramos: Software Engineer Intern na PRODAM (C#/.NET, IA generativa com RAG e streaming, MongoDB, BigQuery) e instrutor de informática e desenvolvedor na Microlins.',
     heading: 'Experiência Profissional',
     techLabel: 'Tecnologias',
     prodam: {
-      role: 'Software Developer Intern',
+      role: 'Software Engineer Intern',
       place: 'PRODAM — Prefeitura de São Paulo',
       period: 'março de 2026 — momento atual · São Paulo, híbrido',
       summary:
@@ -47,11 +45,14 @@ const copy = {
         {
           label: 'Entregas',
           items: [
-            `Mais de ${count} work items de ${month(from)} a ${month(until)}, entre funcionalidades, correções e melhorias.`,
+            `Mais de ${count} work items em 8 meses (março a novembro de 2026), entre funcionalidades, correções e melhorias.`,
             'Migrei os prompts de mais de 10 funcionalidades para uma tela de administração, permitindo ajustar a IA sem novo deploy.',
             'Criei uma API de busca semântica por projeto (Vertex AI + Redis) com parâmetros configuráveis.',
             'Instrumentei no BigQuery modelo, temperatura e nível de pensamento de cada geração, dando rastreabilidade às respostas.',
             'Aumentei a confiabilidade das integrações com o Azure DevOps, com tratamento de falhas e mensagens claras ao usuário.',
+            'Mais de 30 correções de homologação entregues entre abril e junho.',
+            'Construí a Jornada do Projeto e o Dashboard do Projeto, com 6 endpoints, agregação no MongoDB e gráficos de produção de artefatos e participação da equipe.',
+            'Escrevi mais de 120 testes xUnit cobrindo completude, SQL de métricas, jobs agendados, regras da Jornada e endpoints do Dashboard.',
           ],
         },
         {
@@ -90,11 +91,11 @@ const copy = {
   en: {
     title: 'Professional Experience | Gabriel Ramos',
     description:
-      'Gabriel Ramos’s experience: Software Developer Intern at PRODAM (C#/.NET, generative AI with RAG and streaming, MongoDB, BigQuery) and IT instructor and developer at Microlins.',
+      'Gabriel Ramos’s experience: Software Engineer Intern at PRODAM (C#/.NET, generative AI with RAG and streaming, MongoDB, BigQuery) and IT instructor and developer at Microlins.',
     heading: 'Professional Experience',
     techLabel: 'Technologies',
     prodam: {
-      role: 'Software Developer Intern',
+      role: 'Software Engineer Intern',
       place: 'PRODAM — São Paulo City Hall',
       period: 'March 2026 — present · São Paulo, hybrid',
       summary:
@@ -113,11 +114,14 @@ const copy = {
         {
           label: 'Deliveries',
           items: [
-            `More than ${count} work items from ${month(from)} to ${month(until)}, across features, fixes and improvements.`,
+            `${count}+ work items in 8 months (March to November 2026), across features, fixes and improvements.`,
             'Migrated the prompts of more than 10 features to an admin screen, so the AI can be tuned without a new deploy.',
             'Built a per-project semantic search API (Vertex AI + Redis) with configurable parameters.',
             'Instrumented BigQuery with the model, temperature and thinking level of every generation, making answers traceable.',
             'Improved the reliability of the Azure DevOps integrations, with failure handling and clear messages to the user.',
+            '30+ acceptance-test fixes delivered between April and June.',
+            'Built the Project Journey and the Project Dashboard, with 6 endpoints, MongoDB aggregation and charts of artifact production and team participation.',
+            'Wrote 120+ xUnit tests covering completeness scoring, metrics SQL, scheduled jobs, Journey rules and Dashboard endpoints.',
           ],
         },
         {

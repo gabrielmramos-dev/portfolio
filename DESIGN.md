@@ -90,7 +90,7 @@ Coluna de leitura de 720 px, alinhada à esquerda. Uma coluna lateral de 220 px 
 DESKTOP
 ┌ lateral ──────┬ conteúdo ─────────────────────────────┐
 │ Gabriel Ramos │ Gabriel Ramos                         │
-│ Developer     │ Software Developer Intern             │
+│ Developer     │ Desenvolvedor Back-end .NET           │
 │ Intern        │ Desenvolvedor .NET · APIs, ...     │
 │               │                                       │
 │ Projetos      │ Projetos                              │

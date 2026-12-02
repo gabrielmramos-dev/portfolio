@@ -9,12 +9,12 @@ export interface Subject {
   optional?: boolean;
 }
 
-// Fonte única da formação. Ao virar o semestre, mude `semester`, `currentTerm` e, se preciso, `subjects`: o resto do site acompanha.
+// Fonte única da formação. Ao virar o semestre, mude `currentTerm` e, se preciso, `subjects`: o resto do site acompanha.
 export const education = {
   institution: { pt: 'Universidade Braz Cubas', en: 'Braz Cubas University' },
   course: { pt: 'Análise e Desenvolvimento de Sistemas', en: 'Systems Analysis and Development' },
   status: { pt: 'Cursando', en: 'In progress' },
-  semester: 3,
+  expectedCompletion: { pt: 'conclusão prevista em julho de 2027', en: 'expected completion July 2027' },
   currentTerm: '2026-2',
   currentLabel: { pt: 'Cursando', en: 'In progress' },
   optionalLabel: { pt: 'optativa', en: 'elective' },
@@ -65,10 +65,3 @@ export const education = {
 
 // Disciplinas do Moodle deixadas de fora de propósito (não são de desenvolvimento): Competências Básicas,
 // Cruzeiro Hub, Gestão de Operações e Serviços e os Itinerários Extensionistas 1 e 2.
-
-export const semesterLabel = (lang: Lang) => {
-  const n = education.semester;
-  if (lang === 'pt') return `${n}º semestre`;
-  const suffix = n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th';
-  return `${n}${suffix} semester`;
-};

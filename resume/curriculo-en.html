@@ -10,9 +10,9 @@
     src: url('../node_modules/@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2') format('woff2');
     font-weight: 400 900;
   }
-  @page { size: A4; margin: 10mm 13mm; }
+  @page { size: A4; margin: 8mm 13mm; }
   * { box-sizing: border-box; }
-  body { margin: 0; color: #14171a; font: 8.9pt/1.36 'Schibsted Grotesk', Arial, sans-serif; }
+  body { margin: 0; color: #14171a; font: 8.9pt/1.33 'Schibsted Grotesk', Arial, sans-serif; }
   h1 { margin: 0; font-size: 21pt; line-height: 1.1; letter-spacing: -0.01em; }
   .role { margin: 2px 0 0; font-size: 11pt; font-weight: 600; }
   .contact { margin: 4px 0 0; color: #3d4650; font-size: 8.8pt; }
@@ -45,7 +45,7 @@
 
 <section>
   <h2>Summary</h2>
-  <p>Software Developer Intern at PRODAM, the technology company of the São Paulo City Hall, building features end to end in C#/.NET on a generative AI platform (Gemini and Claude, via Vertex AI) with RAG, streaming and semantic search. Systems Analysis and Development student, building my own back-end, API and open-data projects outside work.</p>
+  <p>Software Engineer Intern at PRODAM, the technology company of the São Paulo City Hall, building features end to end in C#/.NET on a generative AI platform (Gemini and Claude, via Vertex AI) with RAG, streaming and semantic search. Systems Analysis and Development student, building my own back-end, API and open-data projects outside work.</p>
 </section>
 
 <section>
@@ -61,16 +61,19 @@
 <section>
   <h2>Experience</h2>
   <div class="job">
-    <div class="row"><h3>Software Developer Intern — PRODAM, São Paulo City Hall</h3><span class="meta">Mar 2026 – present</span></div>
+    <div class="row"><h3>Software Engineer Intern — PRODAM, São Paulo City Hall</h3><span class="meta">Mar 2026 – present</span></div>
     <p class="meta">Hybrid, São Paulo. A platform that uses generative AI to produce software artifacts: epics, features, user stories, test plans and test data.</p>
     <ul>
       <li>Build features end to end in C#/.NET with Clean Architecture, from the endpoint to the screen.</li>
       <li>Integrate Gemini and Claude models with SSE streaming and semantic search over project documentation; maintain prompts and model parameters in MongoDB, backed by Redis and BigQuery.</li>
-      <li>Delivered more than 70 work items from March to November 2026, across features, fixes and improvements.</li>
+      <li>80+ work items in 8 months (March to November 2026), across features, fixes and improvements.</li>
+      <li>30+ acceptance-test fixes delivered between April and June.</li>
       <li>Migrated the prompts of more than 10 features to an admin screen, so the AI can be tuned without a new deploy.</li>
       <li>Built a per-project semantic search API (Vertex AI + Redis) with configurable parameters.</li>
       <li>Instrumented BigQuery with the model, temperature and thinking level of every generation, making answers traceable.</li>
       <li>Improved the reliability of the Azure DevOps integrations, with failure handling and clear messages to the user.</li>
+      <li>Built the Project Journey and the Project Dashboard, with 6 endpoints, MongoDB aggregation and charts of artifact production and team participation.</li>
+      <li>Wrote 120+ xUnit tests covering completeness scoring, metrics SQL, scheduled jobs, Journey rules and Dashboard endpoints.</li>
     </ul>
   </div>
   <div class="job">

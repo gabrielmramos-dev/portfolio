@@ -23,7 +23,8 @@ export const ui = {
     skip: 'Pular para o conteúdo',
     back: 'Voltar',
     siteDescription:
-      'Gabriel Ramos — Software Developer Intern na PRODAM (Prefeitura de São Paulo). Desenvolvedor .NET: APIs, dados abertos e IA aplicada.',
+      'Gabriel Ramos — Software Engineer Intern na PRODAM (Prefeitura de São Paulo). Desenvolvedor back-end .NET: APIs, IA generativa com RAG e dados abertos.',
+    brandRole: 'Desenvolvedor Back-end .NET',
     nav: {
       home: 'Início',
       projects: 'Projetos',
@@ -46,7 +47,8 @@ export const ui = {
     skip: 'Skip to content',
     back: 'Back',
     siteDescription:
-      'Gabriel Ramos — Software Developer Intern at PRODAM (São Paulo City Hall). .NET developer: APIs, open data and applied AI.',
+      'Gabriel Ramos — Software Engineer Intern at PRODAM (São Paulo City Hall). Backend .NET developer: APIs, generative AI with RAG and open data.',
+    brandRole: 'Backend .NET Developer',
     nav: {
       home: 'Home',
       projects: 'Projects',

@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import BackLink from '../components/BackLink.astro';
-import { education, semesterLabel } from '../data/education';
+import { education } from '../data/education';
 import { breadcrumbs, homeLabel } from '../lib/jsonld';
 import { routes, ui, type Lang } from '../i18n/ui';
 
@@ -11,7 +11,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const origin = Astro.site!.origin;
-const semester = semesterLabel(lang);
+const status = `${education.status[lang]} · ${education.expectedCompletion[lang]}`;
 
 const copy = {
   pt: {
@@ -34,8 +34,8 @@ const copy = {
 
 const description =
   lang === 'pt'
-    ? `${education.course.pt} na ${education.institution.pt} (${semester}).`
-    : `${education.course.en} at ${education.institution.en} (${semester}).`;
+    ? `${education.course.pt} na ${education.institution.pt} (${status}).`
+    : `${education.course.en} at ${education.institution.en} (${status}).`;
 ---
 
 <Layout
@@ -51,7 +51,7 @@ const description =
   <article class="entry">
     <h2>{education.course[lang]}</h2>
     <p class="entry-meta">
-      <strong>{education.institution[lang]}</strong> · {education.status[lang]}, {semester}
+      <strong>{education.institution[lang]}</strong> · {status}
     </p>
     <p>{copy.summary}</p>
     <h3 class="label">{copy.subjectsLabel}</h3>

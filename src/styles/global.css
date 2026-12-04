@@ -5,15 +5,17 @@
   --font-read: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
-  --bg: #f5f6f7;
+  --bg: #faf9f5;
   --surface: #ffffff;
-  --text: #14171a;
-  --muted: #505a64;
-  --border: #c8ced4;
-  --border-strong: #7a858f;
-  --link: #1b4db5;
-  --ok: #0f6b45;
+  --text: #141413;
+  --muted: #5e5a51;
+  --border: #dcd8cd;
+  --border-strong: #87816f;
+  --link: #6d28d9;
+  --ok: #166534;
   --warn: #8a4b00;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   --radius: 2px;
   --rail: 232px;
@@ -21,14 +23,14 @@
 }
 
 :root[data-theme='dark'] {
-  --bg: #0f1114;
-  --surface: #16191d;
-  --text: #e9ecef;
-  --muted: #9ba5af;
-  --border: #2b3137;
-  --border-strong: #6b7680;
-  --link: #8fb4ff;
-  --ok: #4fc38a;
+  --bg: #141413;
+  --surface: #1c1b19;
+  --text: #f0eee6;
+  --muted: #a8a49a;
+  --border: #2f2e2a;
+  --border-strong: #78746a;
+  --link: #b197fc;
+  --ok: #86d6a4;
   --warn: #e0a24c;
   color-scheme: dark;
 }
@@ -36,14 +38,14 @@
 /* Sem JavaScript, o tema segue o sistema. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-    --bg: #0f1114;
-    --surface: #16191d;
-    --text: #e9ecef;
-    --muted: #9ba5af;
-    --border: #2b3137;
-    --border-strong: #6b7680;
-    --link: #8fb4ff;
-    --ok: #4fc38a;
+    --bg: #141413;
+    --surface: #1c1b19;
+    --text: #f0eee6;
+    --muted: #a8a49a;
+    --border: #2f2e2a;
+    --border-strong: #78746a;
+    --link: #b197fc;
+    --ok: #86d6a4;
     --warn: #e0a24c;
     color-scheme: dark;
   }
@@ -54,10 +56,10 @@
   --bg: #ffffff;
   --surface: #ffffff;
   --text: #000000;
-  --muted: #1f2933;
-  --border: #5c6670;
+  --muted: #1f1d19;
+  --border: #5c5850;
   --border-strong: #000000;
-  --link: #0a2a8a;
+  --link: #4c1d95;
   --ok: #004d2c;
   --warn: #6b3a00;
 }
@@ -66,10 +68,10 @@
   --bg: #000000;
   --surface: #0a0a0a;
   --text: #ffffff;
-  --muted: #e3e7eb;
-  --border: #8a949e;
+  --muted: #e8e5dd;
+  --border: #8f8a80;
   --border-strong: #ffffff;
-  --link: #b8d2ff;
+  --link: #d4c4ff;
   --ok: #7de3ae;
   --warn: #ffc56b;
 }
@@ -142,14 +144,19 @@ h3 {
 }
 
 h1 {
-  font-size: clamp(2rem, 5vw, 2.75rem);
-  line-height: 1.12;
-  letter-spacing: -0.02em;
+  font-family: var(--font-read);
+  font-size: clamp(2.25rem, 5.5vw, 3.25rem);
+  font-weight: 330;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
 }
 
 h2 {
-  font-size: 1.375rem;
-  line-height: 1.3;
+  font-family: var(--font-read);
+  font-size: 1.625rem;
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
 }
 
 h3 {
@@ -161,11 +168,14 @@ a {
   color: var(--link);
   text-decoration: underline;
   text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
   text-underline-offset: 3px;
+  transition: text-decoration-color 160ms var(--ease), text-decoration-thickness 160ms var(--ease);
 }
 
 a:hover {
   text-decoration-thickness: 2px;
+  text-decoration-color: currentColor;
 }
 
 img {
@@ -277,7 +287,7 @@ img {
   color: var(--text);
   font-weight: 600;
   background: var(--surface);
-  box-shadow: inset 2px 0 0 var(--text);
+  box-shadow: inset 2px 0 0 var(--link);
 }
 
 .controls {
@@ -1006,10 +1016,18 @@ img {
   line-height: 1.3;
 }
 
-.post-row a:hover .post-title {
+.post-title,
+.post-title-link {
+  background: linear-gradient(currentColor, currentColor) left 100% / 0 1px no-repeat;
+  transition: background-size 280ms var(--ease), color 160ms var(--ease);
+}
+
+.post-row a:hover .post-title,
+.post-row a:focus-visible .post-title,
+.post-title-link:hover,
+.post-title-link:focus-visible {
   color: var(--link);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  background-size: 100% 1px;
 }
 
 .post-desc {
@@ -1543,7 +1561,122 @@ abbr[title] {
   text-decoration: none;
 }
 
-.post-title-link:hover {
+/* --- Home: rótulo técnico e barra de destaque (DESIGN.md, Componentes) --- */
+
+.hero-head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-left: 20px;
+}
+
+.hero-head::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 2px;
+  background: var(--link);
+  transform-origin: top;
+}
+
+.kicker {
   color: var(--link);
-  text-decoration: underline;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hero-line {
+  display: inline-block;
+}
+
+/* Ponto de "ativo" na atividade dos projetos. */
+.activity-dot {
+  position: relative;
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  vertical-align: 0.1em;
+}
+
+.activity-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--ok);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+/* --- Movimento (DESIGN.md, Movimento). Só roda sem preferência por movimento reduzido. --- */
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='reduce']) .hero-head::before {
+    animation: draw-bar 700ms var(--ease) both;
+  }
+
+  :root:not([data-motion='reduce']) .hero-line {
+    animation: rise 600ms var(--ease) both;
+  }
+
+  :root:not([data-motion='reduce']) .hero-line:nth-of-type(2) {
+    animation-delay: 120ms;
+  }
+
+  :root:not([data-motion='reduce']) .hero > :not(.hero-head) {
+    animation: fade 500ms var(--ease) 260ms both;
+  }
+
+  :root:not([data-motion='reduce']) .activity-list.is-visible .activity-dot::after {
+    animation: ping 1400ms cubic-bezier(0, 0, 0.2, 1) 2;
+  }
+
+  @supports (animation-timeline: view()) {
+    :root:not([data-motion='reduce']) .dchart-bar,
+    :root:not([data-motion='reduce']) .dchart-theme-bar {
+      animation: reveal-x linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 35%;
+    }
+  }
+}
+
+@keyframes draw-bar {
+  from { transform: scaleY(0); }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(4px);
+  }
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+}
+
+@keyframes ping {
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(3); opacity: 0; }
+}
+
+@keyframes reveal-x {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+/* Troca de página: o título do projeto viaja do card até o estudo de caso. */
+::view-transition-group(*) {
+  animation-duration: 380ms;
+  animation-timing-function: var(--ease);
 }

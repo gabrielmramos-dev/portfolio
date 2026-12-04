@@ -24,7 +24,7 @@ const { title, badge, badgeTone, summary, problem, decisions, limits, result, te
 <article class="case" id={project.id}>
   <div class="case-head">
     <div class="case-title">
-      <h2>{title}</h2>
+      <h2 transition:name={`projeto-${project.id}`}>{title}</h2>
       {badge && <span class:list={['badge', badgeTone === 'ok' && 'badge-ok']}>{badge[lang]}</span>}
     </div>
     <div class="case-links">

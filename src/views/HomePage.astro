@@ -29,6 +29,7 @@ const postHref = `${routes.blog[lang]}${latestPost.id}/`;
 const copy = {
   pt: {
     title: 'Gabriel Ramos | Desenvolvedor Back-end .NET e IA aplicada',
+    kicker: 'Back-end · C# · .NET',
     greeting: 'Olá, eu sou o Gabriel.',
     role: 'Desenvolvedor Back-end .NET.',
     // Posicionamento A (em uso). B, full-stack, fica pronta: 'Desenvolvedor full-stack · .NET, TypeScript e IA aplicada'.
@@ -46,6 +47,7 @@ const copy = {
   },
   en: {
     title: 'Gabriel Ramos | Backend .NET Developer and Applied AI',
+    kicker: 'Backend · C# · .NET',
     greeting: 'Hi, I’m Gabriel.',
     role: 'Backend .NET Developer.',
     // Positioning A (in use). B, full-stack, is ready: 'Full-stack developer · .NET, TypeScript and applied AI'.
@@ -72,7 +74,10 @@ const copy = {
   jsonLd={[person(origin), website(origin)]}
 >
   <section class="hero">
-    <h1>{copy.greeting}<br />{copy.role}</h1>
+    <div class="hero-head">
+      <p class="kicker"><span class="sr-only">{copy.kicker}</span><span aria-hidden="true" data-scramble>{copy.kicker}</span></p>
+      <h1><span class="hero-line">{copy.greeting}</span><br /><span class="hero-line">{copy.role}</span></h1>
+    </div>
     <p class="positioning">{copy.positioning}</p>
     <p class="tech-line">{copy.techLine}</p>
     <div class="actions">
@@ -93,7 +98,7 @@ const copy = {
       <article class="gallery-item" aria-labelledby={`g-${p.id}`}>
         <div class="case-head">
           <div class="case-title">
-            <h3 id={`g-${p.id}`} class="case-heading">{p.title}</h3>
+            <h3 id={`g-${p.id}`} class="case-heading" transition:name={`projeto-${p.id}`}>{p.title}</h3>
             {p.badge && <span class:list={['badge', p.badgeTone === 'ok' && 'badge-ok']}>{p.badge[lang]}</span>}
           </div>
           <a href={`${routes.projects[lang]}#${p.id}`}>{copy.caseStudy}<span class="sr-only">: {p.title}</span></a>
@@ -134,3 +139,37 @@ const copy = {
     <p class="lead">{copy.lead}</p>
   </section>
 </Layout>
+
+<script>
+  // Rótulo técnico do topo: "decifra" letra por letra na primeira vez da sessão.
+  // O leitor de tela lê o texto real (.sr-only); este efeito fica em aria-hidden.
+  const GLYPHS = '!<>-_/[]{}=+*^?#';
+
+  function scramble() {
+    const el = document.querySelector<HTMLElement>('[data-scramble]');
+    if (!el) return;
+    const reduce = document.documentElement.dataset.motion === 'reduce';
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem('kicker-seen') === '1';
+      sessionStorage.setItem('kicker-seen', '1');
+    } catch {}
+    if (reduce || seen) return;
+
+    const text = el.textContent ?? '';
+    let frame = 0;
+    const timer = setInterval(() => {
+      const done = Math.floor(frame / 2);
+      el.textContent = [...text]
+        .map((c, i) => (i < done || c === ' ' ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0]))
+        .join('');
+      if (done >= text.length) {
+        clearInterval(timer);
+        el.textContent = text;
+      }
+      frame++;
+    }, 28);
+  }
+
+  document.addEventListener('astro:page-load', scramble);
+</script>

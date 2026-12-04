@@ -2,7 +2,7 @@
 
 Este arquivo é a fonte única das decisões visuais. Toda página e todo componente usam os tokens daqui. Mudou uma decisão, muda este arquivo primeiro.
 
-Estado: **implementado na branch `feat/rebrand`, aguardando validação visual do Gabriel.**
+Estado: **direção "mescla" (editorial quente + roxo do LinkedIn) na branch `design/mescla-c-animacoes`.**
 
 ## Briefing
 
@@ -14,7 +14,7 @@ Estado: **implementado na branch `feat/rebrand`, aguardando validação visual d
 
 ## Conceito
 
-**O site é um documento de engenharia.** Precisão em vez de enfeite: números exatos, tabelas, decisões com motivo e limites declarados. A marca vem de tipografia, proporção e espaçamento, não de uma cor nem de um efeito.
+**O site é um documento de engenharia, com voz editorial.** Precisão em vez de enfeite: números exatos, tabelas, decisões com motivo e limites declarados. A marca vem da tipografia (título em serifa fina, rótulo técnico em mono), de neutros quentes e de um único roxo, o mesmo do LinkedIn e das imagens de compartilhamento. Site, LinkedIn e imagem OG precisam parecer da mesma pessoa.
 
 O elemento memorável é o estudo de caso de cada projeto (problema, decisões, limites, resultado). Todo o resto fica quieto para que ele apareça.
 
@@ -23,35 +23,37 @@ O elemento memorável é o estudo de caso de cada projeto (problema, decisões, 
 1. **Dado antes de adjetivo.** Onde existe um número verificável, ele aparece. Onde não existe, o texto diz o que falta.
 2. **Estrutura é informação.** Régua, borda, tabela e barra lateral só aparecem quando indicam algo (uma linha de tabela, um limite, uma figura). Nada decorativo.
 3. **Os dois temas são de primeira classe.** O tema claro não é o escuro invertido: cada um tem seus valores, conferidos um a um.
-4. **Uma cor com função.** Azul só em links e em dados. Verde e âmbar só para estado. O resto é neutro.
-5. **Calma.** Sem gradiente, sombra, brilho, vidro, textura de fundo nem animação de entrada.
+4. **Uma cor com função.** Roxo só em links, dados, foco e na barra de destaque. Verde e âmbar só para estado. O resto é neutro.
+5. **Calma, não parada.** Sem gradiente, sombra, brilho, vidro nem textura de fundo. Movimento existe quando informa ou responde (ver Movimento), nunca em loop.
 
 ## Cores
 
-Neutros levemente frios. Sem creme, sem terracota, sem verde ácido.
+Neutros quentes (puxam para o amarelo-terra, não para o azul) e um roxo. Sem terracota: é a cor de marca da Anthropic, referência de estilo e não de identidade. Sem verde ácido.
 
 | Token | Claro | Escuro | Uso |
 |---|---|---|---|
-| `--bg` | `#F5F6F7` | `#0F1114` | fundo da página |
-| `--surface` | `#FFFFFF` | `#16191D` | figuras e blocos de dados |
-| `--text` | `#14171A` | `#E9ECEF` | texto principal |
-| `--muted` | `#505A64` | `#9BA5AF` | texto secundário |
-| `--border` | `#C8CED4` | `#2B3137` | réguas de tabela e listas |
-| `--border-strong` | `#7A858F` | `#6B7680` | bordas de controles interativos |
-| `--link` | `#1B4DB5` | `#8FB4FF` | links e valores de dados |
-| `--ok` | `#0F6B45` | `#4FC38A` | estado positivo (ex.: "concluído") |
+| `--bg` | `#FAF9F5` | `#141413` | fundo da página |
+| `--surface` | `#FFFFFF` | `#1C1B19` | figuras e blocos de dados |
+| `--text` | `#141413` | `#F0EEE6` | texto principal |
+| `--muted` | `#5E5A51` | `#A8A49A` | texto secundário |
+| `--border` | `#DCD8CD` | `#2F2E2A` | réguas de tabela e listas |
+| `--border-strong` | `#87816F` | `#78746A` | bordas de controles interativos |
+| `--link` | `#6D28D9` | `#B197FC` | links, valores de dados, foco, barra de destaque e rótulo técnico |
+| `--ok` | `#166534` | `#86D6A4` | estado positivo (ex.: "concluído") |
 | `--warn` | `#8A4B00` | `#E0A24C` | limite ou ressalva |
+
+Alto contraste: `--link` vira `#4C1D95` (claro) e `#D4C4FF` (escuro); todos os pares passam de 7:1.
 
 Contraste calculado (WCAG), texto sobre `--bg`:
 
 | Token | Claro | Escuro |
 |---|---|---|
-| `--text` | 16,6:1 | 16,0:1 |
-| `--muted` | 6,5:1 | 7,6:1 |
-| `--link` | 7,0:1 | 9,1:1 |
-| `--ok` | 6,1:1 | 8,6:1 |
-| `--warn` | 6,3:1 | 8,5:1 |
-| `--border-strong` (controles, mínimo 3:1) | 3,5:1 | 4,1:1 |
+| `--text` | 17,5:1 | 15,9:1 |
+| `--muted` | 6,5:1 | 7,4:1 |
+| `--link` | 6,7:1 | 7,6:1 |
+| `--ok` | 6,8:1 | 10,7:1 |
+| `--warn` | 6,5:1 | 8,3:1 |
+| `--border-strong` (controles, mínimo 3:1) | 3,7:1 | 4,0:1 |
 
 `--border` (1,4:1) só serve para réguas de apoio. Nunca é o único indicador de um controle.
 
@@ -61,9 +63,9 @@ Três famílias, cada uma com um papel. Auto-hospedadas (pacotes `@fontsource-va
 
 | Papel | Família | Observação |
 |---|---|---|
-| Títulos e interface | Schibsted Grotesk (variável) | grotesk neutro, com personalidade nos títulos |
-| Texto longo (blog) | Newsreader (variável) | serifa de leitura; só em posts |
-| Dados e código | JetBrains Mono | só para valores, trechos de código e tabelas de dados; `font-variant-numeric: tabular-nums` |
+| Interface e subtítulos (h3 para baixo) | Schibsted Grotesk (variável) | grotesk neutro |
+| Títulos de página e de seção (h1, h2) e texto longo do blog | Newsreader (variável) | serifa fina (peso 330) nos títulos, a voz editorial do site |
+| Dados, código e rótulo técnico | JetBrains Mono | valores, trechos de código, tabelas de dados e o rótulo técnico acima do título; `font-variant-numeric: tabular-nums` |
 
 Verificar licença e disponibilidade de cada pacote na instalação. Se alguma não servir, a troca acontece aqui, e não na página.
 
@@ -71,9 +73,9 @@ Escala (px): 14 / 16 / 18 / 22 / 30 / 44. Texto corrido em 16 com entrelinha de 
 
 Regras:
 
-- Rótulos em sentence case. Sem caixa-alta espaçada e sem rótulo acima de conteúdo que dispensa rótulo.
+- Rótulos em sentence case. Sem rótulo acima de conteúdo que dispensa rótulo.
+- Exceção única: o **rótulo técnico** (`.kicker`), em mono, caixa-alta espaçada e roxo, acima do título da Home. Ele diz a stack ("Back-end · C# · .NET"), então é informação, não enfeite. É o mesmo rótulo do banner do LinkedIn.
 - Sem palavra de destaque em itálico ou cor dentro de um título.
-- Fonte mono nunca em rótulo decorativo.
 
 ## Forma e espaço
 
@@ -119,17 +121,33 @@ e o de idioma ficam no rodapé da página.
 
 **Estudo de caso.** Estrutura fixa: figura, problema, decisões, limites, resultado, tecnologias. Os limites têm uma barra lateral de 2 px em `--warn`, o que marca a diferença entre decisão e limite.
 
+**Destaque do título.** Barra vertical de 2 px em `--link` à esquerda do rótulo técnico e do título da Home, como no banner do LinkedIn. Só ali; a barra de `--warn` dos limites continua sendo a única outra.
+
 **Figura de dados.** Barras horizontais com rótulo direto e valores em texto, na cor `--link`. A tabela equivalente fica acessível para leitor de tela. O gráfico do sp156-mcp (linhas repetidas, status e temas) continua, restilizado.
 
 **Atividade no GitHub.** Mapa de contribuições em uma rampa de `--link`, sem verde. Lista de eventos como linhas de tabela. Só repositórios em destaque.
 
 **Tecnologias.** Texto corrido separado por vírgulas, sem chips.
 
-**Botões e links.** Link é sublinhado. Botão tem borda de `--border-strong` e foco visível de 2 px.
+**Botões e links.** Link é sublinhado (o sublinhado fica mais forte no hover). Títulos de post que são links ganham um sublinhado que varre da esquerda. Botão tem borda de `--border-strong` e foco visível de 2 px. Item ativo da navegação tem barra de 2 px em `--link`.
 
 ## Movimento
 
-Nenhuma animação de entrada. Transições de 120 ms só em resposta a uma ação (hover, foco, tema). `prefers-reduced-motion` desliga tudo.
+Movimento só quando informa ou responde. Uma curva para tudo: `--ease: cubic-bezier(0.22, 1, 0.36, 1)` (desacelera no fim, sem quicar). Durações entre 120 e 700 ms. Nada em loop infinito.
+
+| Onde | O quê | Quando |
+|---|---|---|
+| Topo da Home | barra roxa se desenha; o rótulo técnico "decifra" letra por letra; as duas linhas do título sobem e ganham foco | ao abrir a Home; o efeito de decifrar só na primeira vez da sessão |
+| Links | sublinhado reforça (160 ms); título de post varre da esquerda | hover e foco |
+| Gráfico do sp156-mcp | barras crescem da esquerda | ao entrar na tela (CSS `animation-timeline: view()`; sem suporte, aparecem prontas) |
+| Atividade nos projetos | ponto verde pulsa duas vezes e para, se o commit tem até 14 dias | ao entrar na tela |
+| Troca de página | o título do projeto no card vira o título do estudo de caso; o resto cruza em fade | navegação pelo `ClientRouter` |
+
+Regras:
+
+- O conteúdo nunca depende de animação para aparecer. Sem JavaScript ou sem suporte, tudo está no lugar.
+- Leitor de tela lê o texto final, nunca o texto embaralhado (`aria-hidden` no efeito, texto real em `.sr-only`).
+- Movimento reduzido (preferência do leitor ou `prefers-reduced-motion`) desliga tudo.
 
 ## Texto
 

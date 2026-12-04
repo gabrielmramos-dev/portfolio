@@ -35,6 +35,10 @@ const rows = await Promise.all(
   })),
 );
 
+// Commit recente (até 14 dias antes da montagem do site) ganha o ponto de "ativo".
+const FRESH_MS = 14 * 24 * 60 * 60 * 1000;
+const isFresh = (iso: string) => Date.now() - new Date(iso).getTime() <= FRESH_MS;
+
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString(copy.locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 ---
@@ -55,6 +59,7 @@ const formatDate = (iso: string) =>
         </a>
         {commit ? (
           <span class="activity-commit">
+            {isFresh(commit.date) && <span class="activity-dot" aria-hidden="true"></span>}
             {copy.last}: <time datetime={commit.date}>{formatDate(commit.date)}</time>
             · <a href={commit.url} target="_blank" rel="noopener noreferrer">{commit.sha}<span class="sr-only">{ui[lang].newTab}</span></a>
           </span>
@@ -65,3 +70,20 @@ const formatDate = (iso: string) =>
     ))}
   </ul>
 </section>
+
+<script>
+  // O ponto pulsa duas vezes quando a lista entra na tela, e para.
+  function watchDots() {
+    const list = document.querySelector('.activity-list');
+    if (!list || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        list.classList.add('is-visible');
+        io.disconnect();
+      }
+    }, { threshold: 0.5 });
+    io.observe(list);
+  }
+
+  document.addEventListener('astro:page-load', watchDots);
+</script>

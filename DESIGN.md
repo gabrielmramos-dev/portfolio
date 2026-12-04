@@ -64,7 +64,7 @@ Três famílias, cada uma com um papel. Auto-hospedadas (pacotes `@fontsource-va
 | Papel | Família | Observação |
 |---|---|---|
 | Interface e subtítulos (h3 para baixo) | Schibsted Grotesk (variável) | grotesk neutro |
-| Títulos de página e de seção (h1, h2) e texto longo do blog | Newsreader (variável) | serifa fina (peso 330) nos títulos, a voz editorial do site |
+| Marca, títulos de página e de seção (h1, h2) e texto longo do blog | Newsreader (variável) | a voz editorial do site: h1 em peso 330, h2 em 480 e a marca em 500 |
 | Dados, código e rótulo técnico | JetBrains Mono | valores, trechos de código, tabelas de dados e o rótulo técnico acima do título; `font-variant-numeric: tabular-nums` |
 
 Verificar licença e disponibilidade de cada pacote na instalação. Se alguma não servir, a troca acontece aqui, e não na página.
@@ -76,6 +76,8 @@ Regras:
 - Rótulos em sentence case. Sem rótulo acima de conteúdo que dispensa rótulo.
 - Exceção única: o **rótulo técnico** (`.kicker`), em mono, caixa-alta espaçada e roxo, acima do título da Home. Ele diz a stack ("Back-end · C# · .NET"), então é informação, não enfeite. É o mesmo rótulo do banner do LinkedIn.
 - Sem palavra de destaque em itálico ou cor dentro de um título.
+- Hierarquia: uma linha de apoio nunca pesa mais que o título acima dela. A linha de empresa e período abaixo de um h2 usa peso 500, não bold.
+- Duas vozes, com papéis fixos: serifa para a marca e os títulos (h1, h2); sans para a interface, os subtítulos (h3) e o texto. O h3 fica em 16–18 px e 600, sempre menor que o h2.
 
 ## Forma e espaço
 
@@ -115,7 +117,7 @@ e o de idioma ficam no rodapé da página.
 
 ## Componentes
 
-**Marca.** Um wordmark em texto: "Gabriel Ramos" em peso 600, com o cargo abaixo. Sem foto e sem logotipo desenhado.
+**Marca.** Um wordmark em texto: "Gabriel Ramos" em Newsreader, peso 500, a mesma voz dos títulos, com o cargo abaixo em sans. Sem foto e sem logotipo desenhado.
 
 **Índice de projetos (home).** Uma tabela, não cartões: nome, estado, tecnologias principais e um link para o estudo de caso. Em telas estreitas, cada linha empilha. Os cartões de navegação da home saem, porque repetem o menu.
 

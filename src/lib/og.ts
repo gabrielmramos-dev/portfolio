@@ -32,14 +32,14 @@ export async function postOgImage(args: { title: string; date: Date; tags: strin
   const when = args.date.toLocaleDateString(args.lang === 'pt' ? 'pt-BR' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <rect width="1200" height="630" fill="#0f1114"/>
-  <rect x="72" y="88" width="4" height="${60 + lines.length * 70}" fill="#8fb4ff"/>
-  <text x="104" y="124" font-family="${font}" font-size="26" fill="#9ba5af" letter-spacing="4">BLOG · GABRIEL RAMOS</text>
+  <rect width="1200" height="630" fill="#141413"/>
+  <rect x="72" y="88" width="4" height="${60 + lines.length * 70}" fill="#a78bfa"/>
+  <text x="104" y="124" font-family="${font}" font-size="26" fill="#a8a49a" letter-spacing="4">BLOG · GABRIEL RAMOS</text>
   ${lines
-    .map((l, i) => `<text x="104" y="${204 + i * 70}" font-family="${font}" font-size="56" font-weight="600" fill="#e9ecef">${escapeXml(l)}</text>`)
+    .map((l, i) => `<text x="104" y="${204 + i * 70}" font-family="${font}" font-size="56" font-weight="600" fill="#f0eee6">${escapeXml(l)}</text>`)
     .join('\n  ')}
-  <text x="104" y="548" font-family="${mono}" font-size="24" fill="#9ba5af">${escapeXml(when)}${args.tags.length ? ' · ' + escapeXml(args.tags.join(', ')) : ''}</text>
-  <text x="104" y="590" font-family="${mono}" font-size="24" fill="#9ba5af">gabrielmramos.dev</text>
+  <text x="104" y="548" font-family="${mono}" font-size="24" fill="#a8a49a">${escapeXml(when)}${args.tags.length ? ' · ' + escapeXml(args.tags.join(', ')) : ''}</text>
+  <text x="104" y="590" font-family="${mono}" font-size="24" fill="#a8a49a">gabrielmramos.dev</text>
 </svg>`;
 
   const png = await sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toBuffer();

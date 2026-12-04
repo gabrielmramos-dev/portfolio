@@ -4,6 +4,7 @@
 import Layout from '../layouts/Layout.astro';
 import BackLink from '../components/BackLink.astro';
 import { site } from '../data/site';
+import { testimonials } from '../data/testimonials';
 import { breadcrumbs, homeLabel } from '../lib/jsonld';
 import { routes, ui, type Lang } from '../i18n/ui';
 
@@ -25,6 +26,9 @@ const copy = {
       'Experiência de Gabriel Ramos: Software Engineer Intern na PRODAM (C#/.NET, IA generativa com RAG e streaming, MongoDB, BigQuery) e instrutor de informática e desenvolvedor na Microlins.',
     heading: 'Experiência Profissional',
     techLabel: 'Tecnologias',
+    recommendation: 'Recomendação',
+    viaLinkedIn: 'recomendação no LinkedIn',
+    translated: '',
     prodam: {
       role: 'Software Engineer Intern',
       place: 'PRODAM — Prefeitura de São Paulo',
@@ -94,6 +98,9 @@ const copy = {
       'Gabriel Ramos’s experience: Software Engineer Intern at PRODAM (C#/.NET, generative AI with RAG and streaming, MongoDB, BigQuery) and IT instructor and developer at Microlins.',
     heading: 'Professional Experience',
     techLabel: 'Technologies',
+    recommendation: 'Recommendation',
+    viaLinkedIn: 'LinkedIn recommendation',
+    translated: 'Translated from the Portuguese original.',
     prodam: {
       role: 'Software Engineer Intern',
       place: 'PRODAM — São Paulo City Hall',
@@ -159,7 +166,11 @@ const copy = {
   },
 }[lang];
 
-const entries = [copy.prodam, copy.microlins];
+const entries = [
+  { ...copy.prodam, testimonials: testimonials.filter((t) => t.entry === 'prodam') },
+  { ...copy.microlins, testimonials: [] },
+];
+const newTab = ui[lang].newTab;
 ---
 
 <Layout
@@ -185,6 +196,22 @@ const entries = [copy.prodam, copy.microlins];
           </>
         ))}
         <p class="case-tech"><strong>{copy.techLabel}:</strong> {entry.tech.join(', ')}</p>
+        {entry.testimonials.length > 0 && (
+          <>
+            <h3 class="label">{copy.recommendation}</h3>
+            {entry.testimonials.map((t) => (
+              <figure class="testimonial">
+                <blockquote cite={t.profileUrl}>
+                  {t.text[lang].map((para) => <p>{para}</p>)}
+                </blockquote>
+                <figcaption>
+                  <a href={t.profileUrl} target="_blank" rel="noopener noreferrer">{t.name}<span class="sr-only">{newTab}</span></a>, {t.title} · {t.relation[lang]} · {copy.viaLinkedIn}, {t.date[lang]}.
+                  {copy.translated && <> {copy.translated}</>}
+                </figcaption>
+              </figure>
+            ))}
+          </>
+        )}
       </article>
     ))}
   </div>

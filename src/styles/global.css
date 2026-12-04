@@ -926,6 +926,27 @@ img {
   margin-top: 4px;
 }
 
+.testimonial {
+  max-width: 68ch;
+  margin: 0;
+  padding-left: 16px;
+  border-left: 3px solid var(--border-strong);
+}
+
+.testimonial blockquote {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-style: italic;
+}
+
+.testimonial figcaption {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
 .label {
   font-size: 1rem;
   font-weight: 600;

@@ -16,7 +16,7 @@ export function person(origin: string): Json {
     url: origin,
     jobTitle: 'Software Engineer Intern',
     worksFor: { '@type': 'Organization', name: 'PRODAM' },
-    sameAs: [site.social.github.url, site.social.linkedin.url],
+    sameAs: [site.social.github.url, site.social.linkedin.url, site.social.x.url],
     knowsAbout: ['C#', '.NET', 'ASP.NET Core', 'TypeScript', 'APIs', 'Open data', 'Generative AI', 'RAG'],
   };
 }

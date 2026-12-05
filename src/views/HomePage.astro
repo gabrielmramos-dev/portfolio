@@ -88,6 +88,7 @@ const posts = (await getAllPosts(lang)).slice(0, 3);
       <p class="index-links">
         <a href={site.social.github.url} target="_blank" rel="noopener noreferrer">{site.social.github.label}<span class="sr-only">{newTab}</span></a>
         <a href={site.social.linkedin.url} target="_blank" rel="noopener noreferrer">{site.social.linkedin.label}<span class="sr-only">{newTab}</span></a>
+        <a href={site.social.x.url} target="_blank" rel="noopener noreferrer">{site.social.x.label}<span class="sr-only">{newTab}</span></a>
         <a href={resumeHref} download>{resumeLabel}</a>
         <Email label={t.footerContact} />
       </p>

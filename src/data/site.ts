@@ -12,6 +12,7 @@ export const site = {
   social: {
     github: { label: 'GitHub', handle: 'gabrielmramos-dev', url: 'https://github.com/gabrielmramos-dev' },
     linkedin: { label: 'LinkedIn', handle: 'ongabrielramos', url: 'https://www.linkedin.com/in/ongabrielramos/' },
+    x: { label: 'X', handle: 'gabrielramosdev', url: 'https://x.com/gabrielramosdev' },
   },
 
   // Itens entregues na PRODAM. Atualize `count` e `until` juntos: o texto sempre mostra o período a que o número se refere.

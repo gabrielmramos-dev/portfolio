@@ -43,7 +43,6 @@ const pairs = [
   ['/projetos/', '/en/projects/'],
   ['/experiencia/', '/en/experience/'],
   ['/formacao/', '/en/education/'],
-  ['/acessibilidade/', '/en/accessibility/'],
   ['/blog/', '/en/blog/'],
 ];
 for (const [pt, en] of pairs) {

@@ -2,7 +2,7 @@
 
 Este arquivo é a fonte única das decisões visuais. Toda página e todo componente usam os tokens daqui. Mudou uma decisão, muda este arquivo primeiro.
 
-Estado: **direção "mescla" (editorial quente + roxo do LinkedIn) na branch `design/mescla-c-animacoes`.**
+Estado: **coluna única sem menu (a home é o índice, como no paco.me) e movimento só onde não se repete, na branch `design/home-lista`.**
 
 ## Briefing
 
@@ -63,21 +63,20 @@ Três famílias, cada uma com um papel. Auto-hospedadas (pacotes `@fontsource-va
 
 | Papel | Família | Observação |
 |---|---|---|
-| Interface e subtítulos (h3 para baixo) | Schibsted Grotesk (variável) | grotesk neutro |
-| Marca, títulos de página e de seção (h1, h2) e texto longo do blog | Newsreader (variável) | a voz editorial do site: h1 em peso 330, h2 em 480 e a marca em 500 |
+| Interface, subtítulos e rótulos (h2 para baixo) | Schibsted Grotesk (variável) | grotesk neutro: h2 em 16 px e peso 500, h3 em 14 px, peso 500 e cor `--muted` |
+| Marca, título de página (h1) e texto longo do blog | Newsreader (variável) | a voz editorial do site: h1 em 20 px e peso 500, igual ao nome na home |
 | Dados, código e rótulo técnico | JetBrains Mono | valores, trechos de código, tabelas de dados e o rótulo técnico acima do título; `font-variant-numeric: tabular-nums` |
 
 Verificar licença e disponibilidade de cada pacote na instalação. Se alguma não servir, a troca acontece aqui, e não na página.
 
-Escala (px): 14 / 16 / 18 / 22 / 30 / 44. Texto corrido em 16 com entrelinha de 1,55; texto de blog em 18 com 1,65. Largura de linha de no máximo 68 caracteres.
+Escala (px): 14 / 16 / 18 / 20, a mesma em todas as páginas, como no paco.me: o título não grita, a hierarquia vem de peso, cor e espaço. Texto corrido em 16 com entrelinha de 1,55; texto de blog em 18 com 1,65, linha de apoio do post em 18 e cor `--muted`, e os títulos dentro do post em 20 e 18 px, peso 600 (o h2 acima do texto, o h3 do tamanho do texto, em negrito). Nada abaixo de 14 px. Largura de linha de no máximo 68 caracteres.
 
 Regras:
 
 - Rótulos em sentence case. Sem rótulo acima de conteúdo que dispensa rótulo.
-- Exceção única: o **rótulo técnico** (`.kicker`), em mono, caixa-alta espaçada e roxo, acima do título da Home. Ele diz a stack ("Back-end · C# · .NET"), então é informação, não enfeite. É o mesmo rótulo do banner do LinkedIn.
 - Sem palavra de destaque em itálico ou cor dentro de um título.
-- Hierarquia: uma linha de apoio nunca pesa mais que o título acima dela. A linha de empresa e período abaixo de um h2 usa peso 500, não bold.
-- Duas vozes, com papéis fixos: serifa para a marca e os títulos (h1, h2); sans para a interface, os subtítulos (h3) e o texto. O h3 fica em 16–18 px e 600, sempre menor que o h2.
+- Hierarquia: uma linha de apoio nunca pesa mais que o título acima dela. A linha de empresa e período abaixo de um h2 usa peso 400: o nome da empresa se destaca só pela cor do texto.
+- Duas vozes, com papéis fixos: serifa para a marca e o título de página (h1); sans para a interface, os títulos de seção (h2, h3) e o texto. As páginas internas usam a escala da home: h1 como o nome, h2 como o título de item da lista, h3 como o rótulo de seção.
 
 ## Forma e espaço
 
@@ -88,42 +87,44 @@ Regras:
 
 ## Layout
 
-Coluna de leitura de 720 px, alinhada à esquerda. Uma coluna lateral de 220 px no desktop.
+Uma coluna de 640 px, centrada, em todas as páginas. Sem coluna lateral e sem menu. Referência: paco.me, onde a home é o índice e cada página interna só tem o caminho de volta.
 
 ```
-DESKTOP
-┌ lateral ──────┬ conteúdo ─────────────────────────────┐
-│ Gabriel Ramos │ Gabriel Ramos                         │
-│ Developer     │ Desenvolvedor Back-end .NET           │
-│ Intern        │ Desenvolvedor .NET · APIs, ...     │
-│               │                                       │
-│ Projetos      │ Projetos                              │
-│ Experiência   │ ─────────────────────────────────     │
-│ Formação      │ sp156-mcp   v0.2.0        C#, .NET    │
-│ Blog          │ ─────────────────────────────────     │
-│               │ SinalCerto  v1.0.0        RN, TS      │
-│               │                                       │
-│ PT / EN       │                                       │
-│ Tema: escuro  │                                       │
-└───────────────┴───────────────────────────────────────┘
-
-MOBILE: barra superior com o nome e o botão de menu; o alternador de tema
-e o de idioma ficam no rodapé da página.
+HOME                                  PÁGINA INTERNA
+┌──────── 640 px ────────┐            ┌──────── 640 px ────────────────────┐
+│             PT/EN Tema │            │ ↰ Início                 PT/EN Tema│
+│                        │            │                                     │
+│ ▍Gabriel Ramos         │            │ Projetos (h1)                       │
+│ ▍Developer Intern      │            │ ...                                 │
+│                        │            │                                     │
+│ bio em 2-3 linhas      │            │                                     │
+│ GitHub LinkedIn ...    │            │                                     │
+│                        │            │                                     │
+│ Agora                  │            │                                     │
+│ Projetos   Estudos de… │            │                                     │
+│ Escrita    Todos os …  │            │                                     │
+│ Formação               │            │                                     │
+│ ───────────────────    │            │ ─────────────────────────────────── │
+│ rodapé                 │            │ rodapé                              │
+└────────────────────────┘            └─────────────────────────────────────┘
 ```
 
-- **Navegação:** só texto, sem ícones. Os ícones eram decorativos.
-- **Alternador de tema:** no fim da coluna lateral (desktop) e no rodapé (mobile). Segue `prefers-color-scheme` na primeira visita, guarda a escolha com `try/catch` e define o tema antes da primeira renderização, para não piscar.
-- **Idioma:** o alternador PT/EN continua ao lado do tema.
+- **Linha do topo:** igual em todas as páginas, no mesmo lugar. À esquerda, o link de volta; à direita, os controles. Fica parada na troca de página.
+- **Home:** é o índice do site. Não tem link de volta nem menu; cada seção leva à sua página.
+- **Páginas internas:** só o link de volta para a página-mãe ("↰ Início"; no post, "↰ Blog"; no projeto, "↰ Projetos"), em itálico da Newsreader e `--muted`. Para o leitor de tela, o link diz "Voltar: Início".
+- **Controles** (idioma e tema): na linha do topo, em todas as páginas, em texto pequeno `--muted`, sem borda; no hover a cor do texto muda e o traço dos links passa sob o texto, sem esmaecer o outro controle. O tema segue `prefers-color-scheme` na primeira visita, guarda a escolha com `try/catch` e é definido antes da primeira renderização, para não piscar.
 
 ## Componentes
 
 **Marca.** Um wordmark em texto: "Gabriel Ramos" em Newsreader, peso 500, a mesma voz dos títulos, com o cargo abaixo em sans. Sem foto e sem logotipo desenhado.
 
-**Índice de projetos (home).** Uma tabela, não cartões: nome, estado, tecnologias principais e um link para o estudo de caso. Em telas estreitas, cada linha empilha. Os cartões de navegação da home saem, porque repetem o menu.
+**Home em lista.** Seções com rótulo pequeno em `--muted` (Agora, Projetos, Escrita, Formação) e itens de título mais uma linha. Projeto: nome, uma frase (`tagline`) e a data do último commit. Sem cartão, sem borda.
+
+**Projetos.** `/projetos/` é uma lista no estilo da home (nome e `tagline`). Cada estudo de caso tem página própria (`/projetos/<id>/`, `/en/projects/<id>/`), que abre do começo, com imagem de compartilhamento e glossário só das siglas daquele projeto.
 
 **Estudo de caso.** Estrutura fixa: figura, problema, decisões, limites, resultado, tecnologias. Os limites têm uma barra lateral de 2 px em `--warn`, o que marca a diferença entre decisão e limite.
 
-**Destaque do título.** Barra vertical de 2 px em `--link` à esquerda do rótulo técnico e do título da Home, como no banner do LinkedIn. Só ali; a barra de `--warn` dos limites continua sendo a única outra.
+**Destaque do nome.** Barra vertical de 2 px em `--link` à esquerda do nome na home, como no banner do LinkedIn. Só ali; a barra de `--warn` dos limites continua sendo a única outra.
 
 **Figura de dados.** Barras horizontais com rótulo direto e valores em texto, na cor `--link`. A tabela equivalente fica acessível para leitor de tela. O gráfico do sp156-mcp (linhas repetidas, status e temas) continua, restilizado.
 
@@ -131,24 +132,34 @@ e o de idioma ficam no rodapé da página.
 
 **Tecnologias.** Texto corrido separado por vírgulas, sem chips.
 
-**Botões e links.** Link é sublinhado (o sublinhado fica mais forte no hover). Títulos de post que são links ganham um sublinhado que varre da esquerda. Botão tem borda de `--border-strong` e foco visível de 2 px. Item ativo da navegação tem barra de 2 px em `--link`.
+**Links.** Todo link tem um sublinhado apagado sempre visível (o link não depende só da cor). No hover, um traço cheio entra pela esquerda e, ao sair o mouse, sai pela direita. Títulos em lista, títulos de post e o link de volta não têm sublinhado em repouso: só o traço. Em listas (home, Projetos, Blog, rodapé), os outros itens esmaecem para 50% enquanto um está sob o mouse. Hover só com mouse (no toque o hover fica preso); o foco por teclado mostra o traço e não esmaece nada. No alto contraste, sublinhado nativo de 2 px e sem esmaecer. Foco visível de 2 px. A 404 segue o layout das listas, em português e inglês, porque o servidor não sabe o idioma de quem chegou.
 
 ## Movimento
 
-Movimento só quando informa ou responde. Uma curva para tudo: `--ease: cubic-bezier(0.22, 1, 0.36, 1)` (desacelera no fim, sem quicar). Durações entre 120 e 700 ms. Nada em loop infinito.
+Movimento limpo: curto, uma direção só (de baixo para cima, de fora para o foco), sem quicar e nunca em loop. Referência: Emil Kowalski, "7 Practical Animation Tips" e "You Don't Need Animations" (emilkowal.ski).
+
+- Uma curva para tudo: `--ease: cubic-bezier(0.22, 1, 0.36, 1)` (ease-out forte: começa rápido, para devagar).
+- Resposta a ação (hover, foco, troca de tema): até 250 ms.
+- Entrada só na home e só quando o site abre (600 ms, cascata de 100 ms, como no paco.me). Navegar é ação repetida: sem cascata, só um fade cruzado curto da página inteira.
+- Nada anima em ação repetida (navegar, filtrar posts, trocar idioma).
 
 | Onde | O quê | Quando |
 |---|---|---|
-| Topo da Home | barra roxa se desenha; o rótulo técnico "decifra" letra por letra; as duas linhas do título sobem e ganham foco | ao abrir a Home; o efeito de decifrar só na primeira vez da sessão |
-| Links | sublinhado reforça (160 ms); título de post varre da esquerda | hover e foco |
+| Abertura (primeira visita) | o "g" do favicon é escrito à mão em roxo, em três traços (~2 s), fica parado 350 ms e some (420 ms); clique ou tecla pula | só na primeira visita, na home, lembrada em `localStorage`; nunca com movimento reduzido nem sem `localStorage` |
+| Entrada da home | blocos sobem 10 px e ganham opacidade, em cascata (600 ms, 100 ms entre blocos) | só quando o site abre na home, depois da abertura se houver; não se repete ao voltar para ela |
+| Barra do nome (home) | a barra roxa se desenha de cima para baixo | junto com a entrada da home |
+| Troca de página | a linha do topo fica parada; o conteúdo antigo some em 120 ms e o novo sobe 6 px enquanto aparece (260 ms), em fade cruzado | navegação pelo `ClientRouter` |
+| Título do projeto | o nome na lista vira o título do estudo de caso | da home ou da lista de Projetos para a página do projeto |
+| Links | traço entra pela esquerda e sai pela direita (320 ms) | hover (só com mouse) e foco |
+| Listas | os outros itens esmaecem para 50% (200 ms) | hover (só com mouse) |
+| Tema | as cores cruzam em fade (200 ms) | clique no alternador |
 | Gráfico do sp156-mcp | barras crescem da esquerda | ao entrar na tela (CSS `animation-timeline: view()`; sem suporte, aparecem prontas) |
 | Atividade nos projetos | ponto verde pulsa duas vezes e para, se o commit tem até 14 dias | ao entrar na tela |
-| Troca de página | o título do projeto no card vira o título do estudo de caso; o resto cruza em fade | navegação pelo `ClientRouter` |
 
 Regras:
 
 - O conteúdo nunca depende de animação para aparecer. Sem JavaScript ou sem suporte, tudo está no lugar.
-- Leitor de tela lê o texto final, nunca o texto embaralhado (`aria-hidden` no efeito, texto real em `.sr-only`).
+- Só `transform`, `opacity` e `clip-path`: nada que mexa no layout.
 - Movimento reduzido (preferência do leitor ou `prefers-reduced-motion`) desliga tudo.
 
 ## Texto
@@ -170,13 +181,12 @@ Regras:
 
 ## Acessibilidade
 
-- **Objetivo:** ABNT NBR 17225:2025 e WCAG 2.2 nível AA, com eMAG e a Lei Brasileira de Inclusão (art. 63) como referência. Sem certificação: a página `/acessibilidade/` diz isso.
-- **Preferências do leitor:** tamanho do texto (100, 115, 130 e 150%), alto contraste e movimento reduzido, guardados em `localStorage` (`a11y`) e aplicados no `<head>` antes da primeira renderização. O sistema (`prefers-contrast` e `prefers-reduced-motion`) define o valor inicial.
-- **Texto em rem:** nenhum `font-size` em px. A página inteira acompanha o texto do navegador e a preferência do leitor.
+- **Objetivo:** ABNT NBR 17225:2025 e WCAG 2.2 nível AA, com eMAG e a Lei Brasileira de Inclusão (art. 63) como referência. Sem página nem painel próprios: o site segue as preferências do sistema.
+- **Preferências do sistema:** `prefers-contrast: more` liga o alto contraste e `prefers-reduced-motion` corta o movimento, aplicados no `<head>` antes da primeira renderização.
+- **Texto em rem:** nenhum `font-size` em px. A página inteira acompanha o texto e o zoom do navegador.
 - **Alto contraste:** todos os pares acima de 7:1, nos dois temas.
-- **Libras:** o VLibras só carrega depois do clique do leitor.
-- **Verificação:** `npm run a11y` (axe-core em 5 modos, reflow em 320 px, foco por teclado). O resultado entra em `src/data/a11y-report.ts`.
-- **Não coberto por teste automático:** leitores de tela, outros navegadores e revisão por pessoas. Está declarado na página.
+- **Verificação:** `npm run a11y` (axe-core em 4 modos: claro, escuro e alto contraste nos dois; reflow em 320 px; foco por teclado).
+- **Não coberto por teste automático:** leitores de tela, outros navegadores e revisão por pessoas.
 
 ## Fora do escopo agora
 

@@ -1,8 +1,8 @@
 ---
 import { ClientRouter } from 'astro:transitions';
-import Sidebar from '../components/Sidebar.astro';
-import Controls from '../components/Controls.astro';
+import SiteHeader from '../components/SiteHeader.astro';
 import Email from '../components/Email.astro';
+import Intro from '../components/Intro.astro';
 import { site } from '../data/site';
 import { serialize } from '../lib/jsonld';
 import '@fontsource-variable/schibsted-grotesk';
@@ -30,6 +30,8 @@ interface Props {
   jsonLd?: Record<string, unknown>[];
   /** Caminho equivalente em cada idioma, quando a página existe nos dois. */
   alternates?: Partial<Record<Lang, string>>;
+  /** Página-mãe do link de volta no topo. Padrão: a home. */
+  back?: { href: string; label: string };
 }
 
 const {
@@ -46,8 +48,12 @@ const {
   type = 'website',
   noindex = false,
   alternates,
+  back,
 } = Astro.props;
 
+// A home é o índice do site: as outras páginas voltam para ela (ou para a página-mãe, como o post para o blog).
+const isHome = selectedItem === 'home';
+const backLink = isHome ? undefined : (back ?? { href: routes.home[lang], label: ui[lang].nav.home });
 const canonical = new URL(canonicalPath ?? Astro.url.pathname, Astro.site);
 const imageUrl = new URL(image, Astro.site);
 const hreflangs = alternates && hreflang
@@ -92,10 +98,6 @@ const defaultAlternate = alternates?.pt && hreflang ? new URL(alternates.pt, Ast
     <script is:inline>
       (function () {
         var root = document.documentElement;
-        var saved = {};
-        try {
-          saved = JSON.parse(localStorage.getItem('a11y') || '{}') || {};
-        } catch (e) {}
         var theme;
         try {
           theme = localStorage.getItem('theme');
@@ -104,21 +106,39 @@ const defaultAlternate = alternates?.pt && hreflang ? new URL(alternates.pt, Ast
           theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         }
         root.dataset.theme = theme;
-        root.dataset.text = ['100', '115', '130', '150'].indexOf(saved.text) > -1 ? saved.text : '100';
-        var contrast = saved.contrast || (matchMedia('(prefers-contrast: more)').matches ? 'high' : 'normal');
-        if (contrast === 'high') root.dataset.contrast = 'high';
-        var motion = saved.motion || (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduce' : 'normal');
-        if (motion === 'reduce') root.dataset.motion = 'reduce';
+        // Alto contraste e movimento reduzido seguem o sistema.
+        if (matchMedia('(prefers-contrast: more)').matches) root.dataset.contrast = 'high';
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) root.dataset.motion = 'reduce';
         // Na navegação do ClientRouter, a página nova herda as preferências da atual.
+        // `data-entered` marca que o site já abriu: a entrada da home não se repete (DESIGN.md, Movimento).
         document.addEventListener('astro:before-swap', function (event) {
           var next = event.newDocument.documentElement;
-          ['theme', 'text', 'contrast', 'motion'].forEach(function (key) {
+          next.dataset.entered = '';
+          ['theme', 'contrast', 'motion'].forEach(function (key) {
             if (root.dataset[key]) next.dataset[key] = root.dataset[key];
             else delete next.dataset[key];
           });
         });
       })();
     </script>
+    {isHome && (
+      <script is:inline>
+        // Abertura do "g" só na primeira visita, na home e sem movimento reduzido (DESIGN.md, Movimento).
+        // Sem localStorage não há como lembrar a visita, então a abertura não aparece.
+        (function () {
+          var root = document.documentElement;
+          // O ClientRouter roda este script de novo ao navegar para a home; `data-entered` marca essa navegação.
+          if (root.dataset.motion === 'reduce' || 'entered' in root.dataset) return;
+          try {
+            if (localStorage.getItem('intro')) return;
+            localStorage.setItem('intro', '1');
+          } catch (e) {
+            return;
+          }
+          root.dataset.intro = 'writing';
+        })();
+      </script>
+    )}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/assets/favicon-32x32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -129,36 +149,26 @@ const defaultAlternate = alternates?.pt && hreflang ? new URL(alternates.pt, Ast
     <ClientRouter />
   </head>
   <body>
+    {isHome && <Intro />}
     <a href="#conteudo" class="skip-link">{ui[lang].skip}</a>
-    <div class="shell">
-      <Sidebar selectedItem={selectedItem} lang={lang} alternates={alternates} />
-      <div class="page" id="conteudo">
-        <main class="container" lang={contentLang !== lang ? htmlLang[contentLang] : undefined}>
-          <slot />
-        </main>
-        <footer class="site-footer">
-          <div class="site-footer-inner">
-            <span>© {new Date().getFullYear()} Gabriel Ramos</span>
-            <span class="site-footer-links">
-              <a href={site.social.github.url} target="_blank" rel="noopener noreferrer">{site.social.github.label}<span class="sr-only">{ui[lang].newTab}</span></a>
-              <a href={site.social.linkedin.url} target="_blank" rel="noopener noreferrer">{site.social.linkedin.label}<span class="sr-only">{ui[lang].newTab}</span></a>
-              <Email label={ui[lang].footerContact} />
-              <a href={routes.accessibility[lang]}>{ui[lang].a11y}</a>
-            </span>
-          </div>
-          <Controls lang={lang} alternates={alternates} class="page-controls" />
-        </footer>
-      </div>
+    <div class="page">
+      <SiteHeader lang={lang} alternates={alternates} back={backLink} />
+      <main class="container" id="conteudo" lang={contentLang !== lang ? htmlLang[contentLang] : undefined}>
+        <slot />
+      </main>
+      <footer class="site-footer">
+        <div class="site-footer-inner">
+          <span>© {new Date().getFullYear()} Gabriel Ramos</span>
+          <span class="site-footer-links">
+            <a href={site.social.github.url} target="_blank" rel="noopener noreferrer">{site.social.github.label}<span class="sr-only">{ui[lang].newTab}</span></a>
+            <a href={site.social.linkedin.url} target="_blank" rel="noopener noreferrer">{site.social.linkedin.label}<span class="sr-only">{ui[lang].newTab}</span></a>
+            <Email label={ui[lang].footerContact} />
+          </span>
+        </div>
+      </footer>
     </div>
     <script>
       import '../scripts/theme.js';
-      import { setupNav } from '../scripts/nav.js';
-
-      let cleanup;
-      document.addEventListener('astro:page-load', () => {
-        if (cleanup) cleanup();
-        cleanup = setupNav();
-      });
     </script>
   </body>
 </html>

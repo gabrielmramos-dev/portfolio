@@ -16,12 +16,24 @@ document.addEventListener('click', (event) => {
   const button = event.target instanceof Element ? event.target.closest('[data-theme-toggle]') : null;
   if (!button) return;
   const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-  root.dataset.theme = next;
-  try {
-    localStorage.setItem('theme', next);
-  } catch {}
-  syncButtons();
-  document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+  const apply = () => {
+    root.dataset.theme = next;
+    try {
+      localStorage.setItem('theme', next);
+    } catch {}
+    syncButtons();
+    document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+  };
+
+  // As cores cruzam em fade de 200 ms (DESIGN.md, Movimento). Sem suporte ou com movimento reduzido, troca na hora.
+  const reduce = root.dataset.motion === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!document.startViewTransition || reduce) {
+    apply();
+    return;
+  }
+  root.dataset.vt = 'theme';
+  const transition = document.startViewTransition(apply);
+  transition.finished.finally(() => delete root.dataset.vt);
 });
 
 document.addEventListener('astro:page-load', syncButtons);

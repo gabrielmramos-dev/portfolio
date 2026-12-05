@@ -1,9 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import BackLink from '../components/BackLink.astro';
 import { education } from '../data/education';
 import { breadcrumbs, homeLabel } from '../lib/jsonld';
-import { routes, ui, type Lang } from '../i18n/ui';
+import { routes, type Lang } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
@@ -20,7 +19,7 @@ const copy = {
     summary:
       'Formação com foco em fundamentos de desenvolvimento de software, lógica de programação e sistemas computacionais, aliando teoria à prática por meio de projetos.',
     subjectsLabel: 'Principais disciplinas',
-    note: 'Agrupadas por tema. As marcadas como "Cursando" são do período atual.',
+    note: education.currentTerm ? 'Agrupadas por tema. As marcadas como "Cursando" são do período atual.' : 'Agrupadas por tema. Todas concluídas.',
   },
   en: {
     title: 'Education | Gabriel Ramos',
@@ -28,7 +27,7 @@ const copy = {
     summary:
       'A degree focused on software development fundamentals, programming logic and computer systems, combining theory and practice through projects.',
     subjectsLabel: 'Main subjects',
-    note: 'Grouped by theme. Those marked "In progress" belong to the current term.',
+    note: education.currentTerm ? 'Grouped by theme. Those marked "In progress" belong to the current term.' : 'Grouped by theme. All completed.',
   },
 }[lang];
 
@@ -46,7 +45,6 @@ const description =
   alternates={{ pt: routes.education.pt, en: routes.education.en }}
   jsonLd={[breadcrumbs([{ name: homeLabel(lang), url: origin + routes.home[lang] }, { name: copy.heading, url: origin + routes.education[lang] }])]}
 >
-  <BackLink href={routes.home[lang]} label={ui[lang].back} />
   <h1>{copy.heading}</h1>
   <article class="entry">
     <h2>{education.course[lang]}</h2>

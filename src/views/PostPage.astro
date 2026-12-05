@@ -1,11 +1,10 @@
 ---
 import { render } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
-import BackLink from '../components/BackLink.astro';
 import Comments from '../components/Comments.astro';
 import { readingTime, type Post } from '../lib/posts';
 import { blogPosting, breadcrumbs, homeLabel } from '../lib/jsonld';
-import { routes, type Lang } from '../i18n/ui';
+import { routes, ui, type Lang } from '../i18n/ui';
 
 interface Props {
   post: Post;
@@ -31,6 +30,7 @@ const image = lang === 'pt' ? `/og/${post.id}.png` : `/og/en/${post.id}.png`;
   title={`${title} | Blog | Gabriel Ramos`}
   description={description}
   selectedItem="blog"
+  back={{ href: routes.blog[lang], label: ui[lang].nav.blog }}
   type="article"
   lang={lang}
   alternates={{ pt: ptPath, en: enPath }}
@@ -54,7 +54,6 @@ const image = lang === 'pt' ? `/og/${post.id}.png` : `/og/en/${post.id}.png`;
     ]),
   ]}
 >
-  <BackLink href={routes.blog[lang]} label="Blog" />
 
   <article class="post">
     <header class="post-header">

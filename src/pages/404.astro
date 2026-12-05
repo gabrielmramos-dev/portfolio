@@ -1,13 +1,28 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { routes, ui, type Lang } from '../i18n/ui';
+
+// Uma 404 para o site inteiro: o servidor não sabe o idioma de quem chegou, então a página fala os dois.
+// Mesmo layout das listas da home (DESIGN.md, Layout).
+const links = (lang: Lang) => [
+  { href: routes.home[lang], label: ui[lang].nav.home },
+  { href: routes.projects[lang], label: ui[lang].nav.projects },
+  { href: routes.blog[lang], label: ui[lang].nav.blog },
+];
 ---
 
 <Layout title="404 - Página não encontrada | Gabriel Ramos" noindex>
   <h1>Página não encontrada</h1>
-  <p class="lead-text">O endereço não existe ou foi movido. Os projetos e o blog estão a um clique.</p>
-  <div class="actions">
-    <a href="/projetos/" class="button button-primary">Ver os projetos</a>
-    <a href="/blog/" class="button">Ver o blog</a>
-    <a href="/" class="button">Voltar para o início</a>
-  </div>
+  <p class="lead-text">O endereço não existe ou foi movido.</p>
+  <ul class="index-list" role="list">
+    {links('pt').map((l) => <li><a href={l.href} class="index-title">{l.label}</a></li>)}
+  </ul>
+
+  <section class="index-section" lang="en" aria-labelledby="not-found-en">
+    <h2 id="not-found-en" class="index-label">Page not found</h2>
+    <p class="lead-text">This address doesn’t exist or was moved.</p>
+    <ul class="index-list" role="list">
+      {links('en').map((l) => <li><a href={l.href} class="index-title">{l.label}</a></li>)}
+    </ul>
+  </section>
 </Layout>

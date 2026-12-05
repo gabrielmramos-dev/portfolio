@@ -25,6 +25,8 @@ export interface Project {
   /** Cor do selo: `ok` para estado positivo (ex.: release). */
   badgeTone?: 'ok';
   summary: Text;
+  /** Uma linha, para a lista da home. Resume o `summary`, sem fato novo. */
+  tagline?: Text;
   problem: Text;
   decisions: TextList;
   /** O que NÃO está resolvido ou verificado. Cada item vem do README do repositório (ou do código, quando indicado). */
@@ -32,7 +34,8 @@ export interface Project {
   result: Text;
   tech: string[];
   githubUrl: string;
-  figure: ProjectFigure;
+  /** Sem figura quando a demo em vídeo já mostra o projeto (ex.: SinalCerto). */
+  figure?: ProjectFigure;
   /** Links opcionais do estudo de caso. Só aparecem quando preenchidos. */
   demo?: string;
   apk?: string;
@@ -57,6 +60,10 @@ export const projects: Project[] = [
     title: 'SinalCerto',
     badge: { pt: 'v1.0.0', en: 'v1.0.0' },
     badgeTone: 'ok',
+    tagline: {
+      pt: 'App que diz, hora a hora, se a internet da sua região deve estar boa.',
+      en: 'App that tells you, hour by hour, whether the internet in your region should be good.',
+    },
     summary: {
       pt: 'Um aplicativo que diz, em palavras simples, se a internet deve estar Boa, Regular ou Instável em cada hora do dia na sua região, para você escolher a melhor hora de uma chamada de vídeo ou de um envio de arquivo. Foi feito com foco em acessibilidade, num projeto em equipe da faculdade em que fui Product Owner e desenvolvedor.',
       en: 'An app that tells you, in plain words, whether the internet should be Good, Fair or Unstable at each hour of the day in your region, so you can pick the best time for a video call or a file upload. It was built with a focus on accessibility, in a university team project where I was Product Owner and developer.',
@@ -102,32 +109,29 @@ export const projects: Project[] = [
     githubUrl: 'https://github.com/gabrielmramos-dev/sinalcerto-app',
     // APK: link do build no EAS, informado pelo Gabriel (também está no README do repositório).
     apk: 'https://expo.dev/accounts/gabrieldotech/projects/sinalcerto-app/builds/2f70c8da-5365-4854-8e0c-24f30ff5b2b8',
-    // TODO(gabriel): `demo` e `video`, se existirem.
-    // As capturas vêm de docs/design/ do repositório. O botão azul de engrenagem nelas é do Expo Go, não do app.
+    // Demo gerada a partir do README e das capturas reais de docs/design/ (mesmo método da demo do sp156-mcp).
+    demoVideo: {
+      src: { pt: '/projects/sinalcerto-demo.mp4', en: '/projects/sinalcerto-demo-en.mp4' },
+      poster: { pt: '/projects/sinalcerto-capa.webp', en: '/projects/sinalcerto-capa-en.webp' },
+      width: 1920,
+      height: 1080,
+      caption: {
+        pt: 'Demonstração de 66 segundos, sem som, com as telas reais do app: as categorias Boa, Regular e Instável, as telas Início, Atividades, Detalhes e Escolher local, a acessibilidade, a fonte de dados e os limites declarados.',
+        en: '66-second demo, no sound, with the real app screens: the Good, Fair and Unstable categories, the Home, Activities, Details and Choose location screens, accessibility, the data source and the stated limits.',
+      },
+    },
+    // Fluxo de dados do README: as telas leem de ForecastSource, que usa a API e cai na previsão guardada.
     figure: {
-      kind: 'shots',
-      shots: [
-        {
-          src: '/projects/sinalcerto-inicio.webp',
-          alt: {
-            pt: 'Tela Início do SinalCerto: São Paulo (SP), cartão Regular às 20:00, faixa das 24 horas e os melhores e piores horários do dia.',
-            en: 'SinalCerto home screen: São Paulo (SP), a Fair card at 8:00 PM, the 24-hour strip and the best and worst hours of the day.',
-          },
-        },
-        {
-          src: '/projects/sinalcerto-atividades.webp',
-          alt: {
-            pt: 'Tela Atividades do SinalCerto: seis atividades com o status no horário escolhido e os melhores horários de cada uma.',
-            en: 'SinalCerto activities screen: six activities with their status at the chosen hour and the best hours for each.',
-          },
-        },
-        {
-          src: '/projects/sinalcerto-detalhes-aberta.webp',
-          alt: {
-            pt: 'Tela Detalhes do SinalCerto: a hora 23:00 aberta, com tempo de resposta, informação perdida e a nota.',
-            en: 'SinalCerto details screen: the 11:00 PM hour expanded, with response time, lost information and the score.',
-          },
-        },
+      kind: 'flow',
+      alt: {
+        pt: 'Diagrama do fluxo de dados: a Internet Quality API, a ForecastSource que cai na previsão guardada se a API não responder, as categorias Boa, Regular e Instável e as telas do app.',
+        en: 'Data flow diagram: the Internet Quality API, the ForecastSource that falls back to the stored forecast if the API does not answer, the Good, Fair and Unstable categories and the app screens.',
+      },
+      nodes: [
+        { title: { pt: 'Internet Quality API', en: 'Internet Quality API' }, detail: { pt: 'Versão 0.2.0: previsão por região e por hora', en: 'Version 0.2.0: forecast by region and hour' } },
+        { title: { pt: 'ForecastSource', en: 'ForecastSource' }, detail: { pt: 'ApiSource; se a API não responder, MockSource com a previsão guardada', en: 'ApiSource; if the API does not answer, MockSource with the stored forecast' } },
+        { title: { pt: 'Categorias', en: 'Categories' }, detail: { pt: 'Boa, Regular ou Instável, em texto, forma e cor', en: 'Good, Fair or Unstable, as text, shape and color' } },
+        { title: { pt: 'Telas do app', en: 'App screens' }, detail: { pt: 'Início, Atividades, Detalhes, Escolher local e Sobre', en: 'Home, Activities, Details, Choose location and About' } },
       ],
     },
     featured: true,
@@ -211,6 +215,10 @@ export const projects: Project[] = [
     title: 'sp156-mcp',
     badge: { pt: 'v0.2.0', en: 'v0.2.0' },
     badgeTone: 'ok',
+    tagline: {
+      pt: 'Servidor MCP que responde perguntas sobre os pedidos do SP156 a partir dos dados públicos.',
+      en: 'MCP server that answers questions about SP156 requests from the public data.',
+    },
     summary: {
       pt: 'Um servidor MCP não oficial que deixa um assistente de IA, como o Claude, responder perguntas sobre os pedidos feitos à central de atendimento da Prefeitura de São Paulo (SP156), a partir da planilha pública. Ele roda no computador de quem usa, sobre um banco sem endereços, e toda resposta vem com as ressalvas dos dados. Não tem vínculo com a Prefeitura nem com a Prodam.',
       en: 'An unofficial MCP server that lets an AI assistant, such as Claude, answer questions about the requests made to the São Paulo City Hall service center (SP156), based on the public spreadsheet. It runs on the user’s own computer, over a database without addresses, and every answer comes with the data caveats. It has no link to the City Hall or to Prodam.',

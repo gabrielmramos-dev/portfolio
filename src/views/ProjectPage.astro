@@ -1,0 +1,62 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Project from '../components/Project.astro';
+import type { Project as ProjectData } from '../data/projects';
+import { breadcrumbs, homeLabel } from '../lib/jsonld';
+import { routes, ui, type Lang } from '../i18n/ui';
+import { makeAbbr, terms } from '../lib/abbr';
+
+interface Props {
+  project: ProjectData;
+  lang: Lang;
+}
+
+// Um estudo de caso por página: o link da home e da lista abre o projeto do começo (DESIGN.md, Layout).
+const { project, lang } = Astro.props;
+const origin = Astro.site!.origin;
+const path = (l: Lang) => `${routes.projects[l]}${project.id}/`;
+
+// As siglas são colhidas aqui, antes de renderizar: o componente filho só roda depois desta página montar a lista.
+const used = new Set<string>();
+const collect = makeAbbr(lang, used);
+[project.summary[lang], project.problem[lang], project.result[lang], ...project.decisions[lang], ...project.limits[lang]].forEach(collect);
+
+const copy = {
+  pt: { glossary: 'Termos usados nesta página', imageAlt: `Imagem de compartilhamento do projeto: ${project.title}` },
+  en: { glossary: 'Terms used on this page', imageAlt: `Share image for the project: ${project.title}` },
+}[lang];
+const image = lang === 'pt' ? `/og/projetos/${project.id}.png` : `/og/en/projects/${project.id}.png`;
+---
+
+<Layout
+  title={`${project.title} | Gabriel Ramos`}
+  description={(project.tagline ?? project.summary)[lang]}
+  selectedItem="projetos"
+  lang={lang}
+  image={image}
+  imageAlt={copy.imageAlt}
+  alternates={{ pt: path('pt'), en: path('en') }}
+  back={{ href: routes.projects[lang], label: ui[lang].nav.projects }}
+  jsonLd={[
+    breadcrumbs([
+      { name: homeLabel(lang), url: origin + routes.home[lang] },
+      { name: ui[lang].nav.projects, url: origin + routes.projects[lang] },
+      { name: project.title, url: origin + path(lang) },
+    ]),
+  ]}
+>
+  <Project project={project} lang={lang} />
+  {used.size > 0 && (
+    <section class="glossary" aria-labelledby="glossario">
+      <h2 id="glossario">{copy.glossary}</h2>
+      <dl>
+        {[...used].sort().map((key) => (
+          <>
+            <dt>{key}</dt>
+            <dd>{terms[key][lang]}</dd>
+          </>
+        ))}
+      </dl>
+    </section>
+  )}
+</Layout>

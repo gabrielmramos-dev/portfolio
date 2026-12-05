@@ -21,10 +21,10 @@ const labels = {
 const { title, badge, badgeTone, summary, problem, decisions, limits, result, tech, githubUrl, demo, apk, video, screenshots, screenshotSlot, demoVideo } = project;
 ---
 
-<article class="case" id={project.id}>
+<article class="case">
   <div class="case-head">
     <div class="case-title">
-      <h2 transition:name={`projeto-${project.id}`}>{title}</h2>
+      <h1 transition:name={`projeto-${project.id}`}>{title}</h1>
       {badge && <span class:list={['badge', badgeTone === 'ok' && 'badge-ok']}>{badge[lang]}</span>}
     </div>
     <div class="case-links">
@@ -63,22 +63,22 @@ const { title, badge, badgeTone, summary, problem, decisions, limits, result, te
   ) : null}
 
   <section class="case-section">
-    <h3>{labels.problem}</h3>
+    <h2>{labels.problem}</h2>
     <p set:html={abbr(problem[lang])} />
   </section>
 
   <section class="case-section">
-    <h3>{labels.decisions}</h3>
+    <h2>{labels.decisions}</h2>
     <ul>{decisions[lang].map((item) => <li set:html={abbr(item)} />)}</ul>
   </section>
 
   <section class="case-section limits">
-    <h3>{labels.limits}</h3>
+    <h2>{labels.limits}</h2>
     <ul>{limits[lang].map((item) => <li set:html={abbr(item)} />)}</ul>
   </section>
 
   <section class="case-section">
-    <h3>{labels.result}</h3>
+    <h2>{labels.result}</h2>
     <p set:html={abbr(result[lang])} />
   </section>
 

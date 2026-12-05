@@ -1,5 +1,5 @@
 // Verificação de acessibilidade no navegador: axe-core (WCAG 2.2 AA) em vários modos,
-// foco por teclado, reflow em 320 px e texto em 150%.
+// foco por teclado e reflow em 320 px. O alto contraste é o do sistema (`prefers-contrast: more`), emulado.
 // Uso: npm run build && npx astro preview --port 4399 &  node scripts/a11y-check.mjs
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -8,13 +8,12 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const BASE = process.env.BASE_URL ?? 'http://localhost:4399';
-const PAGES = ['/', '/projetos/', '/experiencia/', '/formacao/', '/blog/', '/blog/ensinar-para-programar-melhor/', '/acessibilidade/', '/en/', '/en/projects/', '/en/experience/', '/en/education/', '/en/blog/', '/en/blog/ensinar-para-programar-melhor/', '/en/accessibility/'];
+const PAGES = ['/', '/projetos/', '/experiencia/', '/formacao/', '/blog/', '/blog/ensinar-para-programar-melhor/', '/en/', '/en/projects/', '/en/experience/', '/en/education/', '/en/blog/', '/en/blog/ensinar-para-programar-melhor/'];
 const MODES = [
   { name: 'claro', prefs: { theme: 'light' } },
   { name: 'escuro', prefs: { theme: 'dark' } },
-  { name: 'alto-contraste-claro', prefs: { theme: 'light', a11y: { contrast: 'high' } } },
-  { name: 'alto-contraste-escuro', prefs: { theme: 'dark', a11y: { contrast: 'high' } } },
-  { name: 'texto-150', prefs: { theme: 'light', a11y: { text: '150' } } },
+  { name: 'alto-contraste-claro', prefs: { theme: 'light', contrast: true } },
+  { name: 'alto-contraste-escuro', prefs: { theme: 'dark', contrast: true } },
 ];
 
 const port = 9444;
@@ -41,7 +40,8 @@ async function load(path, prefs, width = 1280) {
   await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 700 });
   await send('Page.navigate', { url: `${BASE}/blog/` });
   await wait(600);
-  await ev(`localStorage.clear(); localStorage.setItem('theme', ${JSON.stringify(prefs.theme)}); ${prefs.a11y ? `localStorage.setItem('a11y', ${JSON.stringify(JSON.stringify(prefs.a11y))});` : ''} 0`);
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-contrast', value: prefs.contrast ? 'more' : 'no-preference' }] });
+  await ev(`localStorage.clear(); localStorage.setItem('intro', '1'); localStorage.setItem('theme', ${JSON.stringify(prefs.theme)}); 0`);
   await send('Page.navigate', { url: `${BASE}${path}` });
   await wait(1800);
 }
@@ -57,12 +57,12 @@ for (const mode of MODES) {
   }
 }
 
-// Reflow em 320 px (equivale a zoom de 400% em tela de 1280) e com texto em 150%.
+// Reflow em 320 px (equivale a zoom de 400% em tela de 1280).
 for (const path of PAGES) {
-  for (const text of ['100', '150']) {
-    await load(path, { theme: 'light', a11y: { text } }, 320);
+  {
+    await load(path, { theme: 'light' }, 320);
     const overflow = await ev(`JSON.stringify({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, culprits: [...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > document.documentElement.clientWidth + 1 && getComputedStyle(e).position !== 'absolute' && !e.closest('pre, table, .gh-graph-scroll')).slice(0,3).map(e => e.tagName + '.' + e.className) })`);
-    results.reflow.push({ pagina: path, texto: text, ...JSON.parse(overflow) });
+    results.reflow.push({ pagina: path, ...JSON.parse(overflow) });
   }
 }
 

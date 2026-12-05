@@ -10,12 +10,13 @@ export interface Subject {
 }
 
 // Fonte única da formação. Ao virar o semestre, mude `currentTerm` e, se preciso, `subjects`: o resto do site acompanha.
+// `currentTerm: null` quando nenhuma disciplina listada está em curso (3º semestre concluído).
 export const education = {
   institution: { pt: 'Universidade Braz Cubas', en: 'Braz Cubas University' },
   course: { pt: 'Análise e Desenvolvimento de Sistemas', en: 'Systems Analysis and Development' },
   status: { pt: 'Cursando', en: 'In progress' },
   expectedCompletion: { pt: 'conclusão prevista em julho de 2027', en: 'expected completion July 2027' },
-  currentTerm: '2026-2',
+  currentTerm: null as Subject['term'] | null,
   currentLabel: { pt: 'Cursando', en: 'In progress' },
   optionalLabel: { pt: 'optativa', en: 'elective' },
 

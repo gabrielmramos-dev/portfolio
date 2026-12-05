@@ -2,7 +2,6 @@
 // TODO(gabriel): os detalhes internos da PRODAM abaixo (Redis, BigQuery, Azure DevOps, busca semântica, jobs, retry)
 // devem ser confirmados com o seu gestor antes de ficarem públicos. O conteúdo técnico não foi alterado pela auditoria.
 import Layout from '../layouts/Layout.astro';
-import BackLink from '../components/BackLink.astro';
 import { site } from '../data/site';
 import { testimonials } from '../data/testimonials';
 import { breadcrumbs, homeLabel } from '../lib/jsonld';
@@ -181,7 +180,6 @@ const newTab = ui[lang].newTab;
   alternates={{ pt: routes.experience.pt, en: routes.experience.en }}
   jsonLd={[breadcrumbs([{ name: homeLabel(lang), url: origin + routes.home[lang] }, { name: copy.heading, url: origin + routes.experience[lang] }])]}
 >
-  <BackLink href={routes.home[lang]} label={ui[lang].back} />
   <h1>{copy.heading}</h1>
   <div class="entries">
     {entries.map((entry) => (

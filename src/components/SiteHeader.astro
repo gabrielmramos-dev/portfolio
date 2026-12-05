@@ -1,0 +1,28 @@
+---
+import Controls from './Controls.astro';
+import { routes, ui, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  alternates?: Partial<Record<Lang, string>>;
+  /** Página-mãe para o link de volta. Ausente na home, que é o índice do site. */
+  back?: { href: string; label: string };
+}
+
+const { lang, alternates, back } = Astro.props;
+const t = ui[lang];
+---
+
+<!-- Linha do topo, igual em todas as páginas: volta à página-mãe à esquerda, controles à direita.
+     Não há menu: a home é o índice do site (DESIGN.md, Layout). -->
+<header class="top" transition:name="site-top">
+  {back ? (
+    <a href={back.href} class="top-back">
+      <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+        <path d="M6 3 2.5 6.5 6 10M3 6.5h6.5a4 4 0 0 1 4 4V13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <span><span class="sr-only">{t.back}: </span>{back.label}</span>
+    </a>
+  ) : <span></span>}
+  <Controls lang={lang} alternates={alternates} class="top-controls" />
+</header>

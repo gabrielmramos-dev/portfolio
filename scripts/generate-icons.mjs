@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const svg = readFileSync('public/favicon.svg');
 // O iOS aplica a própria máscara arredondada: o ícone dele precisa ser um quadrado cheio.
-const squareSvg = Buffer.from(svg.toString().replace('rx="6"', 'rx="0"'));
+const squareSvg = Buffer.from(svg.toString().replace('rx="7"', 'rx="0"'));
 const sizes = {
   'public/assets/favicon-32x32.png': 32,
   'public/apple-touch-icon.png': 180,

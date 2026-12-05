@@ -18,7 +18,6 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   --radius: 2px;
-  --rail: 232px;
   color-scheme: light;
 }
 
@@ -51,7 +50,7 @@
   }
 }
 
-/* Alto contraste (preferência do leitor, ou `prefers-contrast: more` do sistema). Todos os pares passam de 7:1. */
+/* Alto contraste, quando o sistema pede (`prefers-contrast: more`). Todos os pares passam de 7:1. */
 :root[data-contrast='high'] {
   --bg: #ffffff;
   --surface: #ffffff;
@@ -81,15 +80,12 @@
 }
 
 :root[data-contrast='high'] a {
+  text-decoration: underline;
   text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
 }
 
-/* Tamanho do texto escolhido pelo leitor: tudo usa rem, então a página inteira acompanha. */
-:root[data-text='115'] { font-size: 115%; }
-:root[data-text='130'] { font-size: 130%; }
-:root[data-text='150'] { font-size: 150%; }
-
-/* Movimento reduzido (preferência do leitor, ou `prefers-reduced-motion` do sistema). */
+/* Movimento reduzido, quando o sistema pede (`prefers-reduced-motion`). */
 :root[data-motion='reduce'] *,
 :root[data-motion='reduce'] *::before,
 :root[data-motion='reduce'] *::after {
@@ -143,39 +139,55 @@ h3 {
   letter-spacing: -0.01em;
 }
 
+/* Mesma escala em todas as páginas, a da home (DESIGN.md, Tipografia): o h1 é o nome da home,
+   o h2 é o título de item da lista e o h3 é o rótulo de seção. A hierarquia vem de peso, cor e espaço. */
 h1 {
   font-family: var(--font-read);
-  font-size: clamp(2.25rem, 5.5vw, 3.25rem);
-  font-weight: 330;
-  line-height: 1.1;
-  letter-spacing: -0.015em;
-}
-
-h2 {
-  font-family: var(--font-read);
-  font-size: 1.625rem;
-  font-weight: 480;
-  line-height: 1.25;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.3;
   letter-spacing: -0.01em;
 }
 
-h3 {
-  font-size: 1.125rem;
-  line-height: 1.35;
+h2 {
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0;
 }
 
+h3 {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+/* Links: o sublinhado apagado fica sempre visível (o link não depende só da cor).
+   No hover, um traço cheio entra pela esquerda e sai pela direita (DESIGN.md, Movimento). */
 a {
   color: var(--link);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
-  text-underline-offset: 3px;
-  transition: text-decoration-color 160ms var(--ease), text-decoration-thickness 160ms var(--ease);
+  text-decoration: none;
+  padding-bottom: 2px;
+  background:
+    linear-gradient(var(--link), var(--link)) right 100% / 0 1px no-repeat,
+    linear-gradient(color-mix(in srgb, currentColor 45%, transparent), color-mix(in srgb, currentColor 45%, transparent)) 0 100% / 100% 1px no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 320ms var(--ease), color 160ms var(--ease);
 }
 
-a:hover {
-  text-decoration-thickness: 2px;
-  text-decoration-color: currentColor;
+a:focus-visible {
+  background-position: left 100%, 0 100%;
+  background-size: 100% 1px, 100% 1px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a:hover {
+    background-position: left 100%, 0 100%;
+    background-size: 100% 1px, 100% 1px;
+  }
 }
 
 img {
@@ -218,92 +230,118 @@ img {
   white-space: nowrap;
 }
 
-/* --- Estrutura: coluna lateral e página --- */
+/* --- Estrutura: uma coluna de 640 px em todas as páginas (DESIGN.md, Layout) --- */
 
-.shell {
-  display: grid;
-  grid-template-columns: var(--rail) minmax(0, 1fr);
-  min-height: 100vh;
-}
-
-.rail {
-  position: sticky;
-  top: 0;
-  height: 100vh;
+.page {
   display: flex;
   flex-direction: column;
-  gap: 32px;
-  padding: 32px 24px;
-  border-right: 1px solid var(--border);
+  width: 100%;
+  max-width: calc(640px + 48px);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 48px 24px 32px;
 }
 
-.brand {
-  display: block;
-  color: var(--text);
-  text-decoration: none;
+.container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
 }
 
-.brand-name {
-  display: block;
+.container > h1 + * {
+  margin-top: -1.5rem;
+}
+
+/* Linha do topo, igual em todas as páginas: volta à página-mãe à esquerda, controles à direita. */
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 64px;
+}
+
+/* Link de volta: itálico da serifa, como uma nota de margem (DESIGN.md, Layout). */
+.top-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  color: var(--muted);
   font-family: var(--font-read);
-  font-size: 1.375rem;
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  font-style: italic;
+  font-size: 1rem;
+  text-decoration: none;
+  transition: color 160ms var(--ease);
 }
 
-.brand-role {
-  display: block;
+.top-back {
+  background: none;
+}
+
+.top-back:hover,
+.top-back:focus-visible {
+  color: var(--text);
+}
+
+.top-back > span:last-child {
+  padding-bottom: 2px;
+  background: linear-gradient(var(--link), var(--link)) right 100% / 0 1px no-repeat;
+  transition: background-size 320ms var(--ease);
+}
+
+.top-back:focus-visible > span:last-child {
+  background-position: left 100%;
+  background-size: 100% 1px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .top-back:hover > span:last-child {
+    background-position: left 100%;
+    background-size: 100% 1px;
+  }
+}
+
+.top-controls .control {
+  min-height: 40px;
+  padding: 6px 10px;
+  border-color: transparent;
   color: var(--muted);
   font-size: 0.875rem;
-  line-height: 1.4;
+  transition: color 160ms var(--ease);
 }
 
-.rail .menu-button {
-  display: none;
-}
-
-.rail-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin: 0 -8px;
-}
-
-.rail-nav a {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px;
-  border-radius: var(--radius);
-  color: var(--muted);
-  text-decoration: none;
-}
-
-.rail-nav a:hover {
+/* Sem caixa no hover: só a cor do texto muda, como nos links. */
+.top-controls .control:hover {
+  background: transparent;
   color: var(--text);
-  background: var(--surface);
 }
 
-.rail-nav a[aria-current='page'] {
-  color: var(--text);
-  font-weight: 600;
-  background: var(--surface);
-  box-shadow: inset 2px 0 0 var(--link);
+/* O traço roxo dos links fica sob o texto, não sob a caixa (DESIGN.md, Movimento). */
+.top-controls .control-text {
+  padding-bottom: 2px;
+  background: linear-gradient(var(--link), var(--link)) right 100% / 0 1px no-repeat;
+  transition: background-size 320ms var(--ease);
+}
+
+.top-controls .control:focus-visible .control-text {
+  background-position: left 100%;
+  background-size: 100% 1px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .top-controls .control:hover .control-text {
+    background-position: left 100%;
+    background-size: 100% 1px;
+  }
 }
 
 .controls {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-}
-
-.rail .controls {
-  margin-top: auto;
-}
-
-.page-controls {
-  display: none;
 }
 
 .control {
@@ -330,29 +368,8 @@ img {
   font-weight: 600;
 }
 
-.page {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 100vh;
-  padding: 48px 48px 32px;
-}
-
-.container {
-  width: 100%;
-  max-width: 720px;
-  display: flex;
-  flex-direction: column;
-  gap: 64px;
-}
-
-.container > h1 + * {
-  margin-top: -2rem;
-}
-
 .site-footer {
   width: 100%;
-  max-width: 720px;
   margin-top: auto;
   padding-top: 64px;
 }
@@ -382,121 +399,17 @@ img {
   color: var(--text);
 }
 
-.page-controls {
-  margin-top: 16px;
-}
-
-@media (max-width: 900px) {
-  /* A barra superior fica fixa: o foco por teclado não pode ficar escondido atrás dela. */
-  html {
-    scroll-padding-top: 6rem;
-  }
-
-  .shell {
-    display: block;
-  }
-
-  .rail {
-    height: auto;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px 16px;
-    padding: 12px 16px;
-    border-right: 0;
-    border-bottom: 1px solid var(--border);
-    background: var(--bg);
-    z-index: 20;
-  }
-
-  .rail .menu-button {
-    display: inline-flex;
-  }
-
-  .rail-nav {
-    display: none;
-    flex-basis: 100%;
-    margin: 0 -8px;
-  }
-
-  .rail[data-open='true'] .rail-nav {
-    display: flex;
-  }
-
-  .rail .controls {
-    display: none;
-  }
-
-  /* No celular, os controles ficam dentro do menu aberto (e também no rodapé). */
-  .rail[data-open='true'] .controls {
-    display: flex;
-    flex-basis: 100%;
-    margin-top: 0;
-    padding-bottom: 8px;
-  }
-
-  .page-controls {
-    display: flex;
-  }
-
+@media (max-width: 700px) {
   .page {
-    min-height: 0;
     padding: 32px 16px 24px;
   }
 
-  .container {
-    gap: 48px;
+  .top {
+    margin-bottom: 48px;
   }
 }
 
 /* --- Botões e rótulos --- */
-
-.button {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 10px 16px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
-  background: transparent;
-  color: var(--text);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.button:hover {
-  background: var(--surface);
-  text-decoration: none;
-}
-
-.button-primary {
-  border-color: var(--text);
-  background: var(--text);
-  color: var(--bg);
-}
-
-.button-primary:hover {
-  background: var(--text);
-  opacity: 0.88;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.back {
-  align-self: flex-start;
-  margin-bottom: -32px;
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-
-.back:hover {
-  color: var(--text);
-}
 
 .badge {
   display: inline-block;
@@ -504,7 +417,7 @@ img {
   border: 1px solid currentColor;
   border-radius: var(--radius);
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 500;
   line-height: 1.5;
   white-space: nowrap;
@@ -567,91 +480,12 @@ img {
 
 /* --- Índice de projetos --- */
 
-.index-table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-}
-
-.index-table th {
-  padding: 8px 16px 8px 0;
-  border-bottom: 1px solid var(--border-strong);
-  color: var(--muted);
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
-.index-table td {
-  padding: 16px 16px 16px 0;
-  border-bottom: 1px solid var(--border);
-  vertical-align: top;
-}
-
-.index-table td:last-child,
-.index-table th:last-child {
-  padding-right: 0;
-}
-
-.index-name {
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: var(--text);
-  text-decoration: none;
-}
-
-.index-name:hover {
-  color: var(--link);
-  text-decoration: underline;
-}
-
-.index-summary {
-  margin-top: 4px;
-  max-width: 44ch;
-  color: var(--muted);
-  font-size: 0.9375rem;
-}
-
-.index-tech {
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-
-@media (max-width: 700px) {
-  .index-table,
-  .index-table tbody,
-  .index-table tr,
-  .index-table td {
-    display: block;
-  }
-
-  .index-table thead {
-    display: none;
-  }
-
-  .index-table tr {
-    padding: 16px 0;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .index-table td {
-    padding: 2px 0;
-    border: 0;
-  }
-}
-
 /* --- Estudo de caso --- */
-
-.cases {
-  display: flex;
-  flex-direction: column;
-  gap: 80px;
-}
 
 .case {
   display: flex;
   flex-direction: column;
   gap: 24px;
-  scroll-margin-top: 24px;
 }
 
 .case-head {
@@ -671,8 +505,8 @@ img {
 
 .case-summary {
   max-width: 62ch;
-  font-size: 1.125rem;
-  line-height: 1.5;
+  font-size: 1rem;
+  line-height: 1.55;
 }
 
 .case-section {
@@ -681,8 +515,10 @@ img {
   gap: 8px;
 }
 
-.case-section h3 {
-  font-size: 1rem;
+/* Rótulo de seção do estudo de caso: o mesmo do "Agora" e do "Projetos" na home. */
+.case-section h2 {
+  color: var(--muted);
+  font-size: 0.875rem;
 }
 
 .case-section p,
@@ -706,7 +542,7 @@ img {
 
 .case-tech {
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
 }
 
 .figure {
@@ -766,12 +602,12 @@ img {
 .dchart-headline {
   font-size: 1.25rem;
   line-height: 1.3;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .dchart-sub {
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
 }
 
 .dchart-bar {
@@ -824,8 +660,8 @@ img {
 
 .dchart-title {
   margin: 20px 0 8px;
-  font-size: 0.9375rem;
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 
 .dchart-legend {
@@ -854,7 +690,7 @@ img {
   margin-left: auto;
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -899,7 +735,7 @@ img {
   .dchart-dup,
   .dchart-rest {
     padding: 6px 8px;
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
   }
 }
 
@@ -924,7 +760,7 @@ img {
 /* A linha de apoio não pesa mais que o h2 acima dela. */
 .entry-meta strong {
   color: var(--text);
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .entry p,
@@ -962,12 +798,10 @@ img {
 .testimonial figcaption {
   margin-top: 8px;
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
 }
 
 .label {
-  font-size: 1rem;
-  font-weight: 600;
   margin-top: 8px;
 }
 
@@ -1012,6 +846,7 @@ img {
 
 .post-row a {
   display: grid;
+  background: none;
   gap: 4px;
   padding: 20px 0;
   color: var(--text);
@@ -1019,23 +854,32 @@ img {
 }
 
 .post-title {
-  font-size: 1.25rem;
-  font-weight: 600;
-  line-height: 1.3;
+  /* Mesmo tamanho dos títulos em lista da home: 16 px, peso 500 (DESIGN.md, Tipografia). */
+  font-weight: 500;
 }
 
 .post-title,
 .post-title-link {
-  background: linear-gradient(currentColor, currentColor) left 100% / 0 1px no-repeat;
-  transition: background-size 280ms var(--ease), color 160ms var(--ease);
+  background: linear-gradient(currentColor, currentColor) right 100% / 0 1px no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 320ms var(--ease), color 160ms var(--ease);
 }
 
-.post-row a:hover .post-title,
 .post-row a:focus-visible .post-title,
-.post-title-link:hover,
 .post-title-link:focus-visible {
   color: var(--link);
+  background-position: left 100%;
   background-size: 100% 1px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .post-row a:hover .post-title,
+  .post-title-link:hover {
+    color: var(--link);
+    background-position: left 100%;
+    background-size: 100% 1px;
+  }
 }
 
 .post-desc {
@@ -1064,7 +908,7 @@ img {
 
 .post-lead {
   max-width: 62ch;
-  font-size: 1.25rem;
+  font-size: 1.125rem;
   line-height: 1.45;
   color: var(--muted);
 }
@@ -1072,7 +916,7 @@ img {
 .prose {
   max-width: 68ch;
   font-family: var(--font-read);
-  font-size: 1.1875rem;
+  font-size: 1.125rem;
   line-height: 1.65;
 }
 
@@ -1089,11 +933,14 @@ img {
 }
 
 .prose h2 {
-  font-size: 1.625rem;
+  font-size: 1.25rem;
+  font-weight: 600;
 }
 
 .prose h3 {
-  font-size: 1.3125rem;
+  color: var(--text);
+  font-size: 1.125rem;
+  font-weight: 600;
 }
 
 .prose ul,
@@ -1208,7 +1055,7 @@ img {
 }
 
 .flow-node strong {
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   line-height: 1.35;
 }
 
@@ -1285,7 +1132,7 @@ img {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 20px;
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
 }
 
 .gallery {
@@ -1327,104 +1174,6 @@ img {
   }
 }
 
-.control .a11y-symbol {
-  margin-right: 8px;
-  flex: none;
-}
-
-/* --- Página de acessibilidade --- */
-
-.prose-page {
-  display: flex;
-  flex-direction: column;
-  gap: 40px;
-}
-
-.prose-page section {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.prose-page p,
-.prose-page li {
-  max-width: 68ch;
-}
-
-.prose-page ul,
-.prose-page ol {
-  padding-left: 20px;
-}
-
-.prose-page li + li {
-  margin-top: 6px;
-}
-
-.prose-page kbd {
-  padding: 1px 6px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
-  background: var(--surface);
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
-}
-
-.prefs {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  padding: 20px;
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
-}
-
-.prefs fieldset {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.prefs legend {
-  padding: 0;
-  margin-bottom: 4px;
-  font-weight: 600;
-}
-
-.prefs label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-}
-
-.prefs input[type='radio'],
-.prefs input[type='checkbox'] {
-  width: 22px;
-  height: 22px;
-  margin: 0;
-  accent-color: var(--link);
-}
-
-.prefs .hint {
-  margin: -4px 0 0 32px;
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-
-.prefs-status {
-  min-height: 1.5em;
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-
-.updated {
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-
 abbr[title] {
   text-decoration: underline dotted;
   text-underline-offset: 3px;
@@ -1444,7 +1193,7 @@ abbr[title] {
 }
 
 .glossary dt {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .glossary dd {
@@ -1464,7 +1213,7 @@ abbr[title] {
 }
 
 .case-heading {
-  font-size: 1.375rem;
+  font-size: 1rem;
   line-height: 1.3;
 }
 
@@ -1476,8 +1225,8 @@ abbr[title] {
 }
 
 .subject-group h4 {
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 
 .subject-group li .badge {
@@ -1565,42 +1314,7 @@ abbr[title] {
 
 .post-title-link {
   color: var(--text);
-  font-size: 1.25rem;
   text-decoration: none;
-}
-
-/* --- Home: rótulo técnico e barra de destaque (DESIGN.md, Componentes) --- */
-
-.hero-head {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding-left: 20px;
-}
-
-.hero-head::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 4px;
-  bottom: 4px;
-  width: 2px;
-  background: var(--link);
-  transform-origin: top;
-}
-
-.kicker {
-  color: var(--link);
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.hero-line {
-  display: inline-block;
 }
 
 /* Ponto de "ativo" na atividade dos projetos. */
@@ -1624,26 +1338,84 @@ abbr[title] {
   opacity: 0;
 }
 
+/* Abertura da primeira visita: o "g" do favicon escrito à mão (DESIGN.md, Movimento).
+   Fica escondida a menos que o script do <head> marque `data-intro`. */
+.intro {
+  display: none;
+}
+
+:root[data-intro] .intro {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+}
+
+.intro svg {
+  width: min(38vw, 200px);
+  height: auto;
+  overflow: visible;
+}
+
+.intro-glyph {
+  fill: var(--link);
+}
+
+/* Cada traço da caneta revela o "g" por baixo, na ordem em que se escreve. */
+.pen {
+  fill: none;
+  stroke: #fff;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  animation: write var(--d) var(--pen-ease) var(--delay) forwards;
+}
+
+.pen-bowl { stroke-width: 190; --d: 700ms; --delay: 150ms; --pen-ease: cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+.pen-loop { stroke-width: 175; --d: 900ms; --delay: 820ms; --pen-ease: cubic-bezier(0.35, 0.1, 0.4, 1); }
+.pen-ear { stroke-width: 175; --d: 260ms; --delay: 1820ms; --pen-ease: cubic-bezier(0.3, 0, 0.3, 1); }
+
+:root[data-intro='leaving'] .intro {
+  animation: intro-out 420ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes write {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes intro-out {
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+    visibility: hidden;
+  }
+}
+
 /* --- Movimento (DESIGN.md, Movimento). Só roda sem preferência por movimento reduzido. --- */
 
+/* Ordem da cascata de entrada da home: blocos 0 a 5. */
+.index > :nth-child(2) { --i: 1; }
+.index > :nth-child(3) { --i: 2; }
+.index > :nth-child(4) { --i: 3; }
+.index > :nth-child(5) { --i: 4; }
+.index > :nth-child(n + 6) { --i: 5; }
+
 @media (prefers-reduced-motion: no-preference) {
-  :root:not([data-motion='reduce']) .hero-head::before {
-    animation: draw-bar 700ms var(--ease) both;
-  }
-
-  :root:not([data-motion='reduce']) .hero-line {
+  /* Entrada: só na home e só quando o site abre. Navegando entre páginas (`data-entered`),
+     o conteúdo aparece direto. Cada bloco sobe 10 px e aparece, em cascata de 100 ms. */
+  :root:not([data-motion='reduce']):not([data-entered]) .index > * {
     animation: rise 600ms var(--ease) both;
+    animation-delay: calc(var(--i, 0) * 100ms);
   }
 
-  :root:not([data-motion='reduce']) .hero-line:nth-of-type(2) {
-    animation-delay: 120ms;
+  :root:not([data-motion='reduce']):not([data-entered]) .index-head::before {
+    animation: draw-bar 600ms var(--ease) 120ms both;
   }
 
-  :root:not([data-motion='reduce']) .hero > :not(.hero-head) {
-    animation: fade 500ms var(--ease) 260ms both;
-  }
-
-  :root:not([data-motion='reduce']) .activity-list.is-visible .activity-dot::after {
+  :root:not([data-motion='reduce']) .index-list.is-visible .activity-dot::after {
     animation: ping 1400ms cubic-bezier(0, 0, 0.2, 1) 2;
   }
 
@@ -1657,6 +1429,13 @@ abbr[title] {
   }
 }
 
+/* A entrada da home espera a abertura sair. Fica depois do bloco da entrada:
+   o shorthand `animation` de lá voltaria o play-state para running. Mesma especificidade de lá. */
+:root:not([data-motion='reduce'])[data-intro='writing'] .index > *,
+:root:not([data-motion='reduce'])[data-intro='writing'] .index-head::before {
+  animation-play-state: paused;
+}
+
 @keyframes draw-bar {
   from { transform: scaleY(0); }
 }
@@ -1665,7 +1444,6 @@ abbr[title] {
   from {
     opacity: 0;
     transform: translateY(10px);
-    filter: blur(4px);
   }
 }
 
@@ -1683,8 +1461,196 @@ abbr[title] {
   to { clip-path: inset(0 0 0 0); }
 }
 
-/* Troca de página: o título do projeto viaja do card até o estudo de caso. */
+/* Troca de página: fade cruzado. A antiga some em 120 ms; a nova sobe 6 px e aparece em 260 ms,
+   sobrepondo um pouco a saída para não haver tela vazia. Usa o nome fixo `root` porque o
+   `transition:animate` do Astro dá um nome diferente à raiz a cada página e a saída se perde. */
+::view-transition-old(root) {
+  animation: vt-out 120ms var(--ease) both;
+}
+
+::view-transition-new(root) {
+  animation: vt-in 260ms var(--ease) 40ms both;
+}
+
+@keyframes vt-out {
+  to { opacity: 0; }
+}
+
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* O título do projeto viaja da lista até o estudo de caso. */
 ::view-transition-group(*) {
-  animation-duration: 380ms;
+  animation-duration: 300ms;
   animation-timing-function: var(--ease);
+}
+
+/* A linha do topo existe em todas as páginas: fica parada; só o link de volta troca, sem piscar. */
+::view-transition-old(site-top) {
+  animation: none;
+  opacity: 0;
+}
+
+::view-transition-new(site-top) {
+  animation: none;
+}
+
+/* Troca de tema: as cores cruzam em fade, sem o atraso da troca de página (src/scripts/theme.js). */
+:root[data-vt='theme']::view-transition-group(*) {
+  animation-duration: 200ms;
+}
+
+:root[data-vt='theme']::view-transition-old(*) {
+  animation: vt-out 200ms var(--ease) both;
+}
+
+:root[data-vt='theme']::view-transition-new(*) {
+  animation: fade 200ms var(--ease) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* --- Home em lista: uma coluna, um tamanho de texto, listas de nome e uma linha (DESIGN.md, Componentes) --- */
+
+.index {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+.index-head {
+  position: relative;
+  padding-left: 14px;
+}
+
+.index-head::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.3em;
+  bottom: 0.3em;
+  width: 2px;
+  background: var(--link);
+  transform-origin: top;
+}
+
+.index-name {
+  font-family: var(--font-read);
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.index-role {
+  color: var(--muted);
+}
+
+.index-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.index-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+
+.index-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.index-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.index-label {
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.index-more {
+  font-size: 0.875rem;
+}
+
+.index-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Sublinhado roxo que varre da esquerda: no hover só com mouse (no toque, o hover fica preso). */
+.index-title {
+  color: var(--text);
+  font-weight: 500;
+  text-decoration: none;
+  padding-bottom: 0;
+  background: linear-gradient(var(--link), var(--link)) right 100% / 0 1px no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 320ms var(--ease);
+}
+
+.index-title:focus-visible {
+  background-position: left 100%;
+  background-size: 100% 1px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .index-title:hover {
+    background-position: left 100%;
+    background-size: 100% 1px;
+  }
+}
+
+/* Em listas, os outros itens esmaecem enquanto um está sob o mouse (DESIGN.md, Movimento).
+   Só com mouse e fora do alto contraste; o foco por teclado não esmaece nada. */
+.index-list > li,
+.post-row,
+.site-footer-links a {
+  transition: opacity 200ms var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root:not([data-contrast='high']) .index-list:has(.index-title:hover) > li:not(:has(.index-title:hover)),
+  :root:not([data-contrast='high']) .post-list:has(.post-row a:hover) > .post-row:not(:has(a:hover)),
+  :root:not([data-contrast='high']) .site-footer-links:has(a:hover) a:not(:hover) {
+    opacity: 0.5;
+  }
+}
+
+:root[data-contrast='high'] .index-title {
+  text-decoration: underline;
+}
+
+.index-desc,
+.index-meta {
+  color: var(--muted);
+}
+
+.index-meta {
+  font-size: 0.875rem;
 }

@@ -1,0 +1,12 @@
+---
+import ProjectPage from '../../../views/ProjectPage.astro';
+import { visibleProjects } from '../../../data/projects';
+
+export function getStaticPaths() {
+  return visibleProjects.map((project) => ({ params: { id: project.id }, props: { project } }));
+}
+
+const { project } = Astro.props;
+---
+
+<ProjectPage project={project} lang="en" />

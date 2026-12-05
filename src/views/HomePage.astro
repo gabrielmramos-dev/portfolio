@@ -1,10 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import ProjectActivity from '../components/ProjectActivity.astro';
-import { getAllPosts, readingTime } from '../lib/posts';
-import ProjectFigure from '../components/ProjectFigure.astro';
-import { visibleProjects } from '../data/projects';
 import Email from '../components/Email.astro';
+import { getAllPosts, readingTime } from '../lib/posts';
+import { getLastCommit } from '../lib/github';
+import { visibleProjects } from '../data/projects';
 import { education } from '../data/education';
 import { site } from '../data/site';
 import { person, website } from '../lib/jsonld';
@@ -16,54 +15,59 @@ interface Props {
 
 const { lang } = Astro.props;
 const origin = Astro.site!.origin;
-
-const newTab = ui[lang].newTab;
+const t = ui[lang];
+const newTab = t.newTab;
 
 // Currículo: no inglês, usa o PDF em inglês quando existir; senão, o PDF em português, avisando.
 const resumeHref = lang === 'en' && site.resume.en ? site.resume.en : site.resume.pt;
 const resumeLabel = lang === 'en' ? (site.resume.en ? 'Résumé' : 'Résumé (PT)') : 'Currículo';
-const [latestPost] = await getAllPosts(lang);
-const postDate = latestPost.data.date.toLocaleDateString(lang === 'pt' ? 'pt-BR' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-const postHref = `${routes.blog[lang]}${latestPost.id}/`;
 
 const copy = {
   pt: {
     title: 'Gabriel Ramos | Desenvolvedor Back-end .NET e IA aplicada',
-    kicker: 'Back-end · C# · .NET',
-    greeting: 'Olá, eu sou o Gabriel.',
-    role: 'Desenvolvedor Back-end .NET.',
-    // Posicionamento A (em uso). B, full-stack, fica pronta: 'Desenvolvedor full-stack · .NET, TypeScript e IA aplicada'.
-    positioning: 'Software Engineer Intern na PRODAM · APIs, dados abertos e IA aplicada',
-    techLine: 'C#/.NET · TypeScript · ASP.NET Core MVC · GCP (Vertex AI, BigQuery) · RAG e embeddings · xUnit',
-    lead: 'Software Engineer Intern na PRODAM, empresa de tecnologia da Prefeitura de São Paulo. Trabalho com back-end em C#/.NET e IA generativa (Gemini e Claude, via Vertex AI): mais de 80 work items em 8 meses, de APIs e busca semântica a jobs agendados e dashboards. Fora do trabalho, construo projetos próprios de back-end, APIs e dados abertos, como o sp156-mcp, de código aberto.',
-    contact: 'Falar comigo',
-    seeProjects: 'Ver projetos',
+    bio: 'Software Engineer Intern na PRODAM, empresa de tecnologia da Prefeitura de São Paulo. Trabalho com back-end em C#/.NET e IA generativa (Gemini e Claude, via Vertex AI). Fora do trabalho, construo projetos próprios de APIs e dados abertos.',
+    now: 'Agora',
+    nowTitle: 'Software Engineer Intern, PRODAM',
+    nowText: 'Mais de 80 work items em 8 meses, de APIs e busca semântica a jobs agendados e dashboards.',
     projects: 'Projetos',
-    caseStudy: 'Ler o estudo de caso',
-    about: 'Sobre',
-    latest: 'Último post',
+    allProjects: 'Estudos de caso',
+    lastCommit: 'último commit',
+    writing: 'Escrita',
+    allPosts: 'Todos os posts',
     minRead: 'min de leitura',
-    allPosts: 'Ver todos os posts',
+    education: 'Formação',
+    locale: 'pt-BR',
   },
   en: {
     title: 'Gabriel Ramos | Backend .NET Developer and Applied AI',
-    kicker: 'Backend · C# · .NET',
-    greeting: 'Hi, I’m Gabriel.',
-    role: 'Backend .NET Developer.',
-    // Positioning A (in use). B, full-stack, is ready: 'Full-stack developer · .NET, TypeScript and applied AI'.
-    positioning: 'Software Engineer Intern at PRODAM · APIs, open data and applied AI',
-    techLine: 'C#/.NET · TypeScript · ASP.NET Core MVC · GCP (Vertex AI, BigQuery) · RAG and embeddings · xUnit',
-    lead: 'Software Engineer Intern at PRODAM, the technology company of the São Paulo City Hall. I work on C#/.NET backend and generative AI (Gemini and Claude, via Vertex AI): 80+ work items in 8 months, from APIs and semantic search to scheduled jobs and dashboards. Outside work, I build my own backend, API and open-data projects, such as the open-source sp156-mcp.',
-    contact: 'Get in touch',
-    seeProjects: 'See projects',
+    bio: 'Software Engineer Intern at PRODAM, the technology company of the São Paulo City Hall. I work on C#/.NET backend and generative AI (Gemini and Claude, via Vertex AI). Outside work, I build my own API and open-data projects.',
+    now: 'Now',
+    nowTitle: 'Software Engineer Intern, PRODAM',
+    nowText: '80+ work items in 8 months, from APIs and semantic search to scheduled jobs and dashboards.',
     projects: 'Projects',
-    caseStudy: 'Read the case study',
-    about: 'About',
-    latest: 'Latest post',
+    allProjects: 'Case studies',
+    lastCommit: 'latest commit',
+    writing: 'Writing',
+    allPosts: 'All posts',
     minRead: 'min read',
-    allPosts: 'See all posts',
+    education: 'Education',
+    locale: 'en-US',
   },
 }[lang];
+
+const formatDate = (d: Date | string) =>
+  new Date(d).toLocaleDateString(copy.locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+
+// Commit recente (até 14 dias antes da montagem do site) ganha o ponto de "ativo".
+const FRESH_MS = 14 * 24 * 60 * 60 * 1000;
+const projects = await Promise.all(
+  visibleProjects.map(async (p) => {
+    const commit = await getLastCommit(p.githubUrl);
+    return { p, commit, fresh: commit ? Date.now() - new Date(commit.date).getTime() <= FRESH_MS : false };
+  }),
+);
+
+const posts = (await getAllPosts(lang)).slice(0, 3);
 ---
 
 <Layout
@@ -73,103 +77,95 @@ const copy = {
   alternates={{ pt: routes.home.pt, en: routes.home.en }}
   jsonLd={[person(origin), website(origin)]}
 >
-  <section class="hero">
-    <div class="hero-head">
-      <p class="kicker"><span class="sr-only">{copy.kicker}</span><span aria-hidden="true" data-scramble>{copy.kicker}</span></p>
-      <h1><span class="hero-line">{copy.greeting}</span><br /><span class="hero-line">{copy.role}</span></h1>
-    </div>
-    <p class="positioning">{copy.positioning}</p>
-    <p class="tech-line">{copy.techLine}</p>
-    <div class="actions">
-      <a href="#projetos" class="button button-primary">{copy.seeProjects}</a>
-      <Email class="button" label={copy.contact} />
-    </div>
-    <p class="hero-links">
-      <a href={site.social.github.url} target="_blank" rel="noopener noreferrer">{site.social.github.label}<span class="sr-only">{newTab}</span></a>
-      <a href={site.social.linkedin.url} target="_blank" rel="noopener noreferrer">{site.social.linkedin.label}<span class="sr-only">{newTab}</span></a>
-      <a href={resumeHref} download>{resumeLabel}</a>
-    </p>
-  </section>
+  <div class="index">
+    <header class="index-head">
+      <h1 class="index-name">Gabriel Ramos</h1>
+      <p class="index-role">{t.brandRole}</p>
+    </header>
 
-  <section aria-labelledby="projetos-titulo" id="projetos" class="gallery">
-    <h2 id="projetos-titulo" class="section-title">{copy.projects}</h2>
-    <div class="gallery-items">
-    {visibleProjects.map((p) => (
-      <article class="gallery-item" aria-labelledby={`g-${p.id}`}>
-        <div class="case-head">
-          <div class="case-title">
-            <h3 id={`g-${p.id}`} class="case-heading" transition:name={`projeto-${p.id}`}>{p.title}</h3>
-            {p.badge && <span class:list={['badge', p.badgeTone === 'ok' && 'badge-ok']}>{p.badge[lang]}</span>}
-          </div>
-          <a href={`${routes.projects[lang]}#${p.id}`}>{copy.caseStudy}<span class="sr-only">: {p.title}</span></a>
-        </div>
-        <p class="case-summary">{p.summary[lang]}</p>
-        {p.cover ? (
-          <figure class="figure">
-            <img src={p.cover.src[lang]} alt={p.cover.alt[lang]} width={p.cover.width} height={p.cover.height} loading="lazy" decoding="async" />
-          </figure>
-        ) : (
-          <ProjectFigure project={p} lang={lang} />
-        )}
-        <p class="case-tech">{p.tech.slice(0, 5).join(', ')}</p>
-      </article>
-    ))}
-    </div>
-  </section>
-
-  <ProjectActivity lang={lang} />
-
-  <section class="latest-post" aria-labelledby="ultimo-post">
-    <div class="section-head">
-      <h2 id="ultimo-post">{copy.latest}</h2>
-      <a href={routes.blog[lang]}>{copy.allPosts}</a>
-    </div>
-    <article>
-      <h3><a href={postHref} class="post-title-link">{latestPost.data.title}</a></h3>
-      <p class="post-desc">{latestPost.data.description}</p>
-      <p class="post-meta">
-        <time datetime={latestPost.data.date.toISOString()}>{postDate}</time> · {readingTime(latestPost)} {copy.minRead}
+    <div class="index-intro">
+      <p>{copy.bio}</p>
+      <p class="index-links">
+        <a href={site.social.github.url} target="_blank" rel="noopener noreferrer">{site.social.github.label}<span class="sr-only">{newTab}</span></a>
+        <a href={site.social.linkedin.url} target="_blank" rel="noopener noreferrer">{site.social.linkedin.label}<span class="sr-only">{newTab}</span></a>
+        <a href={resumeHref} download>{resumeLabel}</a>
+        <Email label={t.footerContact} />
       </p>
-    </article>
-  </section>
+    </div>
 
-  <section class="about" aria-labelledby="sobre">
-    <h2 id="sobre">{copy.about}</h2>
-    <p class="subtitle">{education.course[lang]} · {education.institution[lang]}</p>
-    <p class="lead">{copy.lead}</p>
-  </section>
+    <section class="index-section" aria-labelledby="agora">
+      <h2 id="agora" class="index-label">{copy.now}</h2>
+      <ul class="index-list" role="list">
+        <li>
+          <a href={routes.experience[lang]} class="index-title">{copy.nowTitle}</a>
+          <p class="index-desc">{copy.nowText}</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="index-section" aria-labelledby="projetos">
+      <div class="index-label-row">
+        <h2 id="projetos" class="index-label">{copy.projects}</h2>
+        <a href={routes.projects[lang]} class="index-more">{copy.allProjects}</a>
+      </div>
+      <ul class="index-list" role="list" data-activity>
+        {projects.map(({ p, commit, fresh }) => (
+          <li>
+            <a href={`${routes.projects[lang]}${p.id}/`} class="index-title" transition:name={`projeto-${p.id}`}>{p.title}</a>
+            <p class="index-desc">{(p.tagline ?? p.summary)[lang]}</p>
+            {commit && (
+              <p class="index-meta">
+                {fresh && <span class="activity-dot" aria-hidden="true"></span>}
+                {copy.lastCommit} <time datetime={commit.date}>{formatDate(commit.date)}</time>
+              </p>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="index-section" aria-labelledby="escrita">
+      <div class="index-label-row">
+        <h2 id="escrita" class="index-label">{copy.writing}</h2>
+        <a href={routes.blog[lang]} class="index-more">{copy.allPosts}</a>
+      </div>
+      <ul class="index-list" role="list">
+        {posts.map((post) => (
+          <li>
+            <a href={`${routes.blog[lang]}${post.id}/`} class="index-title">{post.data.title}</a>
+            <p class="index-meta">
+              <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time> · {readingTime(post)} {copy.minRead}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="index-section" aria-labelledby="formacao">
+      <h2 id="formacao" class="index-label">{copy.education}</h2>
+      <ul class="index-list" role="list">
+        <li>
+          <a href={routes.education[lang]} class="index-title">{education.course[lang]}</a>
+          <p class="index-desc">{education.institution[lang]} · {education.expectedCompletion[lang]}</p>
+        </li>
+      </ul>
+    </section>
+  </div>
 </Layout>
 
 <script>
-  // Rótulo técnico do topo: "decifra" letra por letra na primeira vez da sessão.
-  // O leitor de tela lê o texto real (.sr-only); este efeito fica em aria-hidden.
-  const GLYPHS = '!<>-_/[]{}=+*^?#';
-
-  function scramble() {
-    const el = document.querySelector<HTMLElement>('[data-scramble]');
-    if (!el) return;
-    const reduce = document.documentElement.dataset.motion === 'reduce';
-    let seen = false;
-    try {
-      seen = sessionStorage.getItem('kicker-seen') === '1';
-      sessionStorage.setItem('kicker-seen', '1');
-    } catch {}
-    if (reduce || seen) return;
-
-    const text = el.textContent ?? '';
-    let frame = 0;
-    const timer = setInterval(() => {
-      const done = Math.floor(frame / 2);
-      el.textContent = [...text]
-        .map((c, i) => (i < done || c === ' ' ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0]))
-        .join('');
-      if (done >= text.length) {
-        clearInterval(timer);
-        el.textContent = text;
+  // O ponto de "ativo" pulsa duas vezes quando a lista de projetos entra na tela, e para.
+  function watchDots() {
+    const list = document.querySelector('[data-activity]');
+    if (!list || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        list.classList.add('is-visible');
+        io.disconnect();
       }
-      frame++;
-    }, 28);
+    });
+    io.observe(list);
   }
 
-  document.addEventListener('astro:page-load', scramble);
+  document.addEventListener('astro:page-load', watchDots);
 </script>

@@ -95,6 +95,9 @@ const defaultAlternate = alternates?.pt && hreflang ? new URL(alternates.pt, Ast
 
     <link rel="alternate" type="application/rss+xml" title="Blog | Gabriel Ramos" href={lang === 'en' ? '/en/rss.xml' : '/rss.xml'} />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <!-- Sem JavaScript, a barra do navegador segue o sistema; com JavaScript, segue o tema escolhido (script abaixo e theme.js). -->
+    <meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)" />
     <script is:inline>
       (function () {
         var root = document.documentElement;
@@ -109,15 +112,38 @@ const defaultAlternate = alternates?.pt && hreflang ? new URL(alternates.pt, Ast
         // Alto contraste e movimento reduzido seguem o sistema.
         if (matchMedia('(prefers-contrast: more)').matches) root.dataset.contrast = 'high';
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) root.dataset.motion = 'reduce';
+        // A barra do navegador no celular acompanha o tema escolhido, não só o do sistema.
+        function themeColor(doc) {
+          var dark = root.dataset.theme === 'dark';
+          var color = root.dataset.contrast === 'high' ? (dark ? '#000000' : '#ffffff') : dark ? '#141413' : '#faf9f5';
+          doc.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
+            meta.setAttribute('content', color);
+          });
+        }
+        themeColor(document);
+        document.addEventListener('themechange', function () {
+          themeColor(document);
+        });
+        // Troca de idioma: transição própria, só o texto cruza (global.css, `data-vt='lang'`).
+        document.addEventListener('astro:before-preparation', function (event) {
+          var source = event.sourceElement;
+          if (source && source.closest && source.closest('[data-lang-switch]')) root.dataset.vt = 'lang';
+        });
         // Na navegação do ClientRouter, a página nova herda as preferências da atual.
         // `data-entered` marca que o site já abriu: a entrada da home não se repete (DESIGN.md, Movimento).
         document.addEventListener('astro:before-swap', function (event) {
           var next = event.newDocument.documentElement;
           next.dataset.entered = '';
-          ['theme', 'contrast', 'motion'].forEach(function (key) {
+          ['theme', 'contrast', 'motion', 'vt'].forEach(function (key) {
             if (root.dataset[key]) next.dataset[key] = root.dataset[key];
             else delete next.dataset[key];
           });
+          themeColor(event.newDocument);
+          if (next.dataset.vt === 'lang' && event.viewTransition) {
+            event.viewTransition.finished.finally(function () {
+              delete document.documentElement.dataset.vt;
+            });
+          }
         });
       })();
     </script>
@@ -143,8 +169,6 @@ const defaultAlternate = alternates?.pt && hreflang ? new URL(alternates.pt, Ast
     <link rel="icon" href="/assets/favicon-32x32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)" />
     {jsonLd.length > 0 && <script type="application/ld+json" set:html={serialize(jsonLd)} />}
     <ClientRouter />
   </head>

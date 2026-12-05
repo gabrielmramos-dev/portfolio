@@ -1499,17 +1499,34 @@ abbr[title] {
   animation: none;
 }
 
-/* Troca de tema: as cores cruzam em fade, sem o atraso da troca de página (src/scripts/theme.js). */
-:root[data-vt='theme']::view-transition-group(*) {
-  animation-duration: 200ms;
+/* Troca de tema e de idioma: crossfade de verdade. A tela antiga fica opaca por baixo e a nova
+   aparece por cima, então nada passa por transparente (era isso que piscava no celular).
+   `mix-blend-mode: normal` tira o `plus-lighter` padrão, que clarearia a soma das duas.
+   Tema: src/scripts/theme.js. Idioma: `data-lang-switch` em Controls.astro e o script do Layout. */
+:root[data-vt='theme']::view-transition-group(*),
+:root[data-vt='lang']::view-transition-group(*) {
+  animation: none;
 }
 
-:root[data-vt='theme']::view-transition-old(*) {
-  animation: vt-out 200ms var(--ease) both;
+:root[data-vt='theme']::view-transition-old(*),
+:root[data-vt='lang']::view-transition-old(*) {
+  animation: none;
+  opacity: 1;
+  mix-blend-mode: normal;
+}
+
+:root[data-vt='theme']::view-transition-new(*),
+:root[data-vt='lang']::view-transition-new(*) {
+  mix-blend-mode: normal;
 }
 
 :root[data-vt='theme']::view-transition-new(*) {
-  animation: fade 200ms var(--ease) both;
+  animation: fade 260ms var(--ease) both;
+}
+
+/* No idioma o layout não muda: só o texto troca, sem o deslocamento da troca de página. */
+:root[data-vt='lang']::view-transition-new(*) {
+  animation: fade 220ms var(--ease) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

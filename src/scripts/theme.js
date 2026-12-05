@@ -1,6 +1,7 @@
 // Alternador de tema: o valor inicial é definido por um script em linha no <head>
 // (para não piscar); aqui só ficam o clique, a persistência e os rótulos.
 const root = document.documentElement;
+let themeAnimTimer;
 
 function syncButtons() {
   const dark = root.dataset.theme === 'dark';
@@ -25,15 +26,17 @@ document.addEventListener('click', (event) => {
     document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
   };
 
-  // As cores cruzam em fade de 200 ms (DESIGN.md, Movimento). Sem suporte ou com movimento reduzido, troca na hora.
+  // As cores mudam em 220 ms por CSS transition (global.css, `data-theme-anim`). Sem View Transition:
+  // a captura da tela inteira travava e piscava no celular. Com movimento reduzido, troca na hora.
   const reduce = root.dataset.motion === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!document.startViewTransition || reduce) {
+  if (reduce) {
     apply();
     return;
   }
-  root.dataset.vt = 'theme';
-  const transition = document.startViewTransition(apply);
-  transition.finished.finally(() => delete root.dataset.vt);
+  clearTimeout(themeAnimTimer);
+  root.dataset.themeAnim = '';
+  apply();
+  themeAnimTimer = setTimeout(() => delete root.dataset.themeAnim, 260);
 });
 
 document.addEventListener('astro:page-load', syncButtons);

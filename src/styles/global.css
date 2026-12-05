@@ -1499,34 +1499,42 @@ abbr[title] {
   animation: none;
 }
 
-/* Troca de tema e de idioma: crossfade de verdade. A tela antiga fica opaca por baixo e a nova
-   aparece por cima, então nada passa por transparente (era isso que piscava no celular).
-   `mix-blend-mode: normal` tira o `plus-lighter` padrão, que clarearia a soma das duas.
-   Tema: src/scripts/theme.js. Idioma: `data-lang-switch` em Controls.astro e o script do Layout. */
-:root[data-vt='theme']::view-transition-group(*),
+/* Troca de idioma: o texto antigo sai e só depois o novo entra, sem se sobrepor (um crossfade
+   entrelaçava as letras no celular). O cabeçalho fica parado. Marcada por `data-lang-switch`
+   em Controls.astro e pelo script do Layout. */
 :root[data-vt='lang']::view-transition-group(*) {
   animation: none;
 }
 
-:root[data-vt='theme']::view-transition-old(*),
 :root[data-vt='lang']::view-transition-old(*) {
+  animation: vt-out 100ms var(--ease) both;
+}
+
+:root[data-vt='lang']::view-transition-new(*) {
+  animation: fade 180ms var(--ease) 100ms both;
+}
+
+:root[data-vt='lang']::view-transition-old(site-top) {
   animation: none;
-  opacity: 1;
-  mix-blend-mode: normal;
+  opacity: 0;
 }
 
-:root[data-vt='theme']::view-transition-new(*),
-:root[data-vt='lang']::view-transition-new(*) {
-  mix-blend-mode: normal;
+:root[data-vt='lang']::view-transition-new(site-top) {
+  animation: none;
 }
 
-:root[data-vt='theme']::view-transition-new(*) {
-  animation: fade 260ms var(--ease) both;
-}
-
-/* No idioma o layout não muda: só o texto troca, sem o deslocamento da troca de página. */
-:root[data-vt='lang']::view-transition-new(*) {
-  animation: fade 220ms var(--ease) both;
+/* Troca de tema: só as cores mudam, sem View Transition. A captura da tela inteira travava e
+   piscava no celular. `data-theme-anim` fica no <html> só durante a troca (src/scripts/theme.js). */
+:root[data-theme-anim],
+:root[data-theme-anim] *,
+:root[data-theme-anim] *::before,
+:root[data-theme-anim] *::after {
+  transition:
+    background-color 220ms var(--ease),
+    color 220ms var(--ease),
+    border-color 220ms var(--ease),
+    fill 220ms var(--ease),
+    stroke 220ms var(--ease) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

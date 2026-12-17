@@ -25,7 +25,7 @@ const resumeLabel = lang === 'en' ? (site.resume.en ? 'Résumé' : 'Résumé (PT
 const copy = {
   pt: {
     title: 'Gabriel Ramos | Desenvolvedor Back-end .NET e IA aplicada',
-    bio: 'Software Engineer Intern na PRODAM, empresa de tecnologia da Prefeitura de São Paulo. Trabalho com back-end em C#/.NET e IA generativa (Gemini e Claude, via Vertex AI). Fora do trabalho, construo projetos próprios de APIs e dados abertos.',
+    bio: 'Atuo na PRODAM, empresa de tecnologia da Prefeitura de São Paulo, construindo sistemas corporativos em C#/.NET com IA generativa (Gemini e Claude, via Vertex AI). Fora do trabalho, construo APIs, ferramentas open-source e produtos publicados.',
     now: 'Agora',
     nowTitle: 'Software Engineer Intern, PRODAM',
     nowText: 'Mais de 80 work items em 8 meses, de APIs e busca semântica a jobs agendados e dashboards.',
@@ -40,7 +40,7 @@ const copy = {
   },
   en: {
     title: 'Gabriel Ramos | Backend .NET Developer and Applied AI',
-    bio: 'Software Engineer Intern at PRODAM, the technology company of the São Paulo City Hall. I work on C#/.NET backend and generative AI (Gemini and Claude, via Vertex AI). Outside work, I build my own API and open-data projects.',
+    bio: 'I work at PRODAM, the technology company of the São Paulo City Hall, building enterprise systems in C#/.NET with generative AI (Gemini and Claude, via Vertex AI). Outside work, I build APIs, open-source tools and published products.',
     now: 'Now',
     nowTitle: 'Software Engineer Intern, PRODAM',
     nowText: '80+ work items in 8 months, from APIs and semantic search to scheduled jobs and dashboards.',
@@ -62,7 +62,7 @@ const formatDate = (d: Date | string) =>
 const FRESH_MS = 14 * 24 * 60 * 60 * 1000;
 const projects = await Promise.all(
   visibleProjects.map(async (p) => {
-    const commit = await getLastCommit(p.githubUrl);
+    const commit = p.githubUrl ? await getLastCommit(p.githubUrl) : null;
     return { p, commit, fresh: commit ? Date.now() - new Date(commit.date).getTime() <= FRESH_MS : false };
   }),
 );

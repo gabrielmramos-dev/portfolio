@@ -18,7 +18,7 @@ const labels = {
   en: { problem: 'Problem', decisions: 'Technical decisions', limits: 'Limits', result: 'Result', tech: 'Technologies', repo: 'on GitHub', newTab: ' (opens in a new tab)', demo: 'Demo', apk: 'Download APK', video: 'Video', soon: 'Screenshot coming soon' },
 }[lang];
 
-const { title, badge, badgeTone, summary, problem, decisions, limits, result, tech, githubUrl, demo, apk, video, screenshots, screenshotSlot, demoVideo } = project;
+const { title, badge, badgeTone, summary, problem, decisions, limits, result, tech, githubUrl, store, demo, apk, video, screenshots, screenshotSlot, demoVideo } = project;
 ---
 
 <article class="case">
@@ -28,7 +28,8 @@ const { title, badge, badgeTone, summary, problem, decisions, limits, result, te
       {badge && <span class:list={['badge', badgeTone === 'ok' && 'badge-ok']}>{badge[lang]}</span>}
     </div>
     <div class="case-links">
-      <a href={githubUrl} target="_blank" rel="noopener noreferrer">GitHub<span class="sr-only"> — {title} {labels.repo}{labels.newTab}</span></a>
+      {store && <a href={store} target="_blank" rel="noopener noreferrer">Chrome Web Store<span class="sr-only"> — {title}{labels.newTab}</span></a>}
+      {githubUrl && <a href={githubUrl} target="_blank" rel="noopener noreferrer">GitHub<span class="sr-only"> — {title} {labels.repo}{labels.newTab}</span></a>}
       {demo && <a href={demo} target="_blank" rel="noopener noreferrer">{labels.demo}<span class="sr-only"> — {title}{labels.newTab}</span></a>}
       {apk && <a href={apk} target="_blank" rel="noopener noreferrer">{labels.apk}<span class="sr-only"> — {title}{labels.newTab}</span></a>}
       {video && <a href={video} target="_blank" rel="noopener noreferrer">{labels.video}<span class="sr-only"> — {title}{labels.newTab}</span></a>}

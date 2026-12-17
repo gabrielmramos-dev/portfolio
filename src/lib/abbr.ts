@@ -1,6 +1,6 @@
 import type { Lang } from '../i18n/ui';
 
-// Siglas usadas nos estudos de caso. A explicação aparece como dica (title) e também
+// Siglas e termos usados nos estudos de caso. A explicação aparece como dica (title) e também
 // na lista "Termos usados nesta página", que funciona sem mouse.
 export const terms: Record<string, Record<Lang, string>> = {
   ADR: { pt: 'Registro de decisão de arquitetura', en: 'Architecture decision record' },
@@ -11,9 +11,17 @@ export const terms: Record<string, Record<Lang, string>> = {
   },
   DTO: { pt: 'Objeto de transferência de dados', en: 'Data transfer object' },
   JWT: { pt: 'JSON Web Token: credencial assinada usada no login', en: 'JSON Web Token: a signed credential used at login' },
+  'Manifest V3': {
+    pt: 'Versão atual do formato de extensões do Chrome, com regras de permissões e segurança',
+    en: 'Current version of the Chrome extension format, with permission and security rules',
+  },
   MCP: {
     pt: 'Model Context Protocol: padrão que conecta assistentes de IA a fontes de dados',
     en: 'Model Context Protocol: a standard that connects AI assistants to data sources',
+  },
+  'rate limit': {
+    pt: 'Limite de requisições que uma API aceita em um período',
+    en: 'Limit on how many requests an API accepts in a period',
   },
   RBAC: { pt: 'Controle de acesso por papéis', en: 'Role-based access control' },
   SLA: { pt: 'Acordo de nível de serviço: prazo combinado', en: 'Service level agreement: an agreed deadline' },

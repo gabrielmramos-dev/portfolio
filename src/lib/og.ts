@@ -54,5 +54,8 @@ export function postOgImage(args: { title: string; date: Date; tags: string[]; l
 /** Imagem de compartilhamento de um estudo de caso: nome do projeto e tecnologias. */
 export function projectOgImage(args: { title: string; tech: string[]; lang: Lang }): Promise<Response> {
   const kicker = args.lang === 'pt' ? 'PROJETO · GABRIEL RAMOS' : 'PROJECT · GABRIEL RAMOS';
-  return ogImage({ kicker, title: args.title, meta: args.tech.slice(0, 4).join(', ') });
+  // Até 4 tecnologias, só as que cabem na linha (cerca de 70 caracteres em 1024px).
+  const tech = args.tech.slice(0, 4);
+  while (tech.length > 1 && tech.join(', ').length > 70) tech.pop();
+  return ogImage({ kicker, title: args.title, meta: tech.join(', ') });
 }

@@ -33,7 +33,10 @@ export interface Project {
   limits: TextList;
   result: Text;
   tech: string[];
-  githubUrl: string;
+  /** Só quando o repositório é público. */
+  githubUrl?: string;
+  /** Página na Chrome Web Store. */
+  store?: string;
   /** Sem figura quando a demo em vídeo já mostra o projeto (ex.: SinalCerto). */
   figure?: ProjectFigure;
   /** Links opcionais do estudo de caso. Só aparecem quando preenchidos. */
@@ -54,7 +57,172 @@ export interface Project {
 }
 
 // Fonte dos fatos: README e código de cada repositório (conferidos em 2026-11-13).
+// A ordem aqui é a ordem da home e da página de projetos.
 export const projects: Project[] = [
+  {
+    id: 'sp156-mcp',
+    title: 'sp156-mcp',
+    badge: { pt: 'v0.2.0', en: 'v0.2.0' },
+    badgeTone: 'ok',
+    tagline: {
+      pt: 'Servidor MCP que responde perguntas sobre os pedidos do SP156 a partir dos dados públicos.',
+      en: 'MCP server that answers questions about SP156 requests from the public data.',
+    },
+    summary: {
+      pt: 'Um servidor MCP não oficial que deixa um assistente de IA, como o Claude, responder perguntas sobre os pedidos feitos à central de atendimento da Prefeitura de São Paulo (SP156), a partir da planilha pública. Ele roda no computador de quem usa, sobre um banco sem endereços, e toda resposta vem com as ressalvas dos dados. Não tem vínculo com a Prefeitura nem com a Prodam.',
+      en: 'An unofficial MCP server that lets an AI assistant, such as Claude, answer questions about the requests made to the São Paulo City Hall service center (SP156), based on the public spreadsheet. It runs on the user’s own computer, over a database without addresses, and every answer comes with the data caveats. It has no link to the City Hall or to Prodam.',
+    },
+    problem: {
+      pt: 'Os dados abertos do SP156 vêm em planilhas XLSX enormes (742.904 linhas só no 1º trimestre de 2025). O objetivo é permitir que um assistente de IA responda perguntas agregadas sobre os pedidos, sempre com as ressalvas dos dados.',
+      en: 'The SP156 open data comes as huge XLSX spreadsheets (742,904 rows in Q1 2025 alone). The goal is to let an AI assistant answer aggregate questions about the requests, always with the data caveats attached.',
+    },
+    decisions: {
+      pt: [
+        'Privacidade por esquema: o banco SQLite não tem colunas de endereço nem de coordenadas, e um teste verifica isso (ADR 0002).',
+        'Sem deduplicação: não há ID de protocolo e 56,47% das linhas (419.529 de 742.904) repetem outra linha idêntica nas 10 colunas guardadas; só 323.375 combinações são distintas. A contagem é de linhas registradas, não de pessoas ou problemas (ADR 0003).',
+        'Servidor MCP local, por stdio, com o banco aberto só para leitura e 3 ferramentas: descrever_dataset, contar_pedidos e tempo_ate_finalizar.',
+        'Toda resposta traz as ressalvas dos dados no campo limitacoes, e grupos com menos de 5 pedidos vão para "outros (agrupados)".',
+        'Entrada estrita: filtro com valor que não existe vira erro com sugestão, e parâmetro desconhecido é recusado.',
+        'Escrita segura: a ingestão nunca sobrescreve o destino e grava em um arquivo temporário renomeado só no fim.',
+        'Fluxo spec, testes e implementação, com 8 ADRs e CI no GitHub Actions.',
+      ],
+      en: [
+        'Privacy by schema: the SQLite database has no address or coordinate columns, and a test checks it (ADR 0002).',
+        'No deduplication: there is no protocol ID and 56.47% of rows (419,529 of 742,904) repeat another identical row across the 10 stored columns; only 323,375 combinations are distinct. Counts are of registered rows, not people or problems (ADR 0003).',
+        'Local MCP server over stdio, with the database opened read-only and 3 tools: descrever_dataset, contar_pedidos and tempo_ate_finalizar.',
+        'Every answer carries the data caveats in the limitacoes field, and groups with fewer than 5 requests go into "outros (agrupados)" (others, grouped).',
+        'Strict input: a filter value that does not exist becomes an error with a suggestion, and an unknown parameter is rejected.',
+        'Safe writes: ingestion never overwrites the destination and writes to a temporary file renamed only at the end.',
+        'Spec, tests, then implementation, with 8 ADRs and CI on GitHub Actions.',
+      ],
+    },
+    // Fonte: README, seções "O que NÃO está verificado" e "Limitações dos dados" (conferido em 2026-11-29, v0.2.0).
+    limits: {
+      pt: [
+        'Tudo foi verificado em um único arquivo (1º trimestre de 2025): formato, colunas, valores e amostra de privacidade. Os outros trimestres ainda não foram ingeridos.',
+        'Não há servidor hospedado: cada pessoa gera o próprio banco a partir da planilha e aponta o próprio cliente MCP para ele.',
+        'Testado com processo real e JSON-RPC cru, e no Claude Code 2.1.325, onde só a ferramenta contar_pedidos foi chamada. A configuração do Claude Desktop não foi testada.',
+        'A proteção de privacidade vem do esquema (a coluna de endereço não existe no banco). O teste de valores é uma amostra, não uma verificação exaustiva.',
+        'O status é um retrato de data desconhecida. Pedidos de janeiro a março de 2025 ainda abertos meses depois mostram que o tempo até finalizar tem censura, então qualquer média desse tempo é enviesada.',
+        'Os dados só registram solicitações feitas pela população. O volume de pedidos não mede os serviços executados nem os problemas existentes na cidade.',
+      ],
+      en: [
+        'Everything was verified on a single file (Q1 2025): format, columns, values and the privacy sample. The other quarters have not been ingested yet.',
+        'There is no hosted server: each person builds their own database from the spreadsheet and points their own MCP client at it.',
+        'Tested with a real process and raw JSON-RPC, and in Claude Code 2.1.325, where only the contar_pedidos tool was called. The Claude Desktop setup was not tested.',
+        'The privacy protection comes from the schema (the address column does not exist in the database). The value test is a sample, not an exhaustive check.',
+        'The status is a snapshot of unknown date. Requests from January to March 2025 still open months later show that time-to-close is censored, so any average of that time is biased.',
+        'The data only records requests made by the public. Request volume does not measure services performed or problems that exist in the city.',
+      ],
+    },
+    result: {
+      pt: 'v0.2.0: Marco 1 (ingestão do XLSX para SQLite, sem endereços) e Marco 2 (servidor MCP) concluídos. Na demonstração, com o 1º trimestre de 2025, Lixo e limpeza teve 79.632 pedidos, 62,6% deles de entulho e grandes objetos (49.827), e a mediana até finalizar foi de 2 dias (p90 de 5 dias, em 78.434 pedidos finalizados). Próximo passo, em andamento: Marco 3, ingerir os trimestres de 2020 em diante.',
+      en: 'v0.2.0: Milestone 1 (XLSX ingestion into SQLite, without addresses) and Milestone 2 (MCP server) done. In the demo, with Q1 2025, the Lixo e limpeza (waste and cleaning) theme had 79,632 requests, 62.6% of them for debris and bulky items (49,827), and the median time to close was 2 days (p90 of 5 days, over 78,434 closed requests). Next step, in progress: Milestone 3, ingesting the quarters from 2020 onward.',
+    },
+    tech: ['C#', '.NET 10', 'MCP', 'SQLite', 'xUnit', 'ModelContextProtocol SDK', 'GitHub Actions'],
+    githubUrl: 'https://github.com/gabrielmramos-dev/sp156-mcp',
+    // Capa e demo vêm de docs/assets do repositório (capa.png e capa-en.png convertidas para WebP; demo.mp4 e demo-en.mp4 sem alteração).
+    cover: {
+      src: { pt: '/projects/sp156-capa.webp', en: '/projects/sp156-capa-en.webp' },
+      width: 1280,
+      height: 640,
+      alt: {
+        pt: 'Capa do sp156-mcp: 742.904 pedidos no 1º trimestre de 2025, 3 ferramentas MCP e mediana de 2 dias até finalizar em Lixo e limpeza, ao lado dos cinco temas mais pedidos.',
+        en: 'sp156-mcp cover: 742,904 requests in Q1 2025, 3 MCP tools and a 2-day median time to close for Lixo e limpeza (waste and cleaning), next to the five most requested themes.',
+      },
+    },
+    demoVideo: {
+      src: { pt: '/projects/sp156-demo.mp4', en: '/projects/sp156-demo-en.mp4' },
+      poster: { pt: '/projects/sp156-capa.webp', en: '/projects/sp156-capa-en.webp' },
+      width: 1920,
+      height: 1080,
+      caption: {
+        pt: 'Demonstração de 58 segundos, sem som, com respostas reais do servidor: o total de pedidos por status, os temas mais pedidos, o que mais se pede em Lixo e limpeza, o tempo até finalizar e as ressalvas que acompanham cada resposta.',
+        en: '58-second demo, no sound, with real server answers: total requests by status, the most requested themes, what is most requested in Lixo e limpeza (waste and cleaning), time to close, and the caveats that come with every answer.',
+      },
+    },
+    figure: {
+      kind: 'flow',
+      alt: {
+        pt: 'Diagrama do pipeline: planilha XLSX do SP156, comando ingerir, banco SQLite sem endereços e o servidor MCP local que responde a um assistente de IA.',
+        en: 'Pipeline diagram: SP156 XLSX spreadsheet, the ingest command, a SQLite database without addresses and the local MCP server that answers an AI assistant.',
+      },
+      nodes: [
+        { title: { pt: 'Planilha XLSX do SP156', en: 'SP156 XLSX spreadsheet' }, detail: { pt: '742.904 linhas no 1º trimestre de 2025', en: '742,904 rows in Q1 2025' } },
+        { title: { pt: 'Comando ingerir', en: 'Ingest command' }, detail: { pt: 'C#; descarta endereço e coordenadas', en: 'C#; drops address and coordinates' } },
+        { title: { pt: 'Banco SQLite', en: 'SQLite database' }, detail: { pt: 'Gravado em arquivo temporário e renomeado só no fim', en: 'Written to a temporary file and renamed only at the end' } },
+        { title: { pt: 'Servidor MCP', en: 'MCP server' }, detail: { pt: 'Local, por stdio: 3 ferramentas, respostas com as ressalvas', en: 'Local, over stdio: 3 tools, answers with the caveats' } },
+      ],
+    },
+    featured: true,
+  },
+  {
+    id: 'list-pdf-export-clickup',
+    title: 'List PDF Export for ClickUp',
+    badge: { pt: 'v1.2.1', en: 'v1.2.1' },
+    badgeTone: 'ok',
+    tagline: {
+      pt: 'Extensão Chrome publicada que exporta listas do ClickUp em PDF localmente no navegador, sem backend.',
+      en: 'Published Chrome extension that exports ClickUp lists to PDF locally in the browser, with no backend.',
+    },
+    summary: {
+      pt: 'Uma extensão do Chrome que transforma uma lista do ClickUp em um relatório PDF. Ela consulta a API oficial do ClickUp direto do navegador e gera o arquivo ali mesmo, sem servidor intermediário. É um produto independente, sem vínculo com o ClickUp.',
+      en: 'A Chrome extension that turns a ClickUp list into a PDF report. It calls the official ClickUp API straight from the browser and generates the file right there, with no server in between. It is an independent product, not affiliated with ClickUp.',
+    },
+    problem: {
+      pt: 'Exportar listas do ClickUp em um PDF limpo, para compartilhar fora da ferramenta, costuma exigir planos pagos, processos manuais ou ferramentas externas que pedem acesso aos dados em servidores de terceiros.',
+      en: 'Exporting ClickUp lists to a clean PDF, to share outside the tool, usually requires paid plans, manual work or external tools that ask for access to the data on third-party servers.',
+    },
+    decisions: {
+      pt: [
+        'Privacidade por arquitetura, sem backend: todo o processamento acontece no navegador de quem usa, sem envio de dados para servidor próprio e sem rastreamento.',
+        'Extensão em Manifest V3, com pacote de cerca de 45 KiB.',
+        'Integração com a API oficial do ClickUp, tratando a paginação e o rate limit dos endpoints.',
+        'Interface em 5 idiomas: português (Brasil), inglês, espanhol, francês e alemão.',
+        'Pagamentos com ExtensionPay e Stripe, política de privacidade publicada e declaração de comerciante (Trader) para conformidade na União Europeia.',
+      ],
+      en: [
+        'Privacy by architecture, with no backend: all processing happens in the user’s browser, with no data sent to a server of mine and no tracking.',
+        'Manifest V3 extension, with a package of about 45 KiB.',
+        'Integration with the official ClickUp API, handling the pagination and the rate limit of its endpoints.',
+        'Interface in 5 languages: Brazilian Portuguese, English, Spanish, French and German.',
+        'Payments with ExtensionPay and Stripe, a published privacy policy and a Trader declaration for European Union compliance.',
+      ],
+    },
+    limits: {
+      pt: [
+        'Depende diretamente da API oficial do ClickUp e dos limites de requisição impostos por ela.',
+        'É um micro-produto independente, de nicho, com uma base pequena de usuários orgânicos.',
+        'Funciona apenas em navegadores baseados em Chromium, pela Chrome Web Store.',
+      ],
+      en: [
+        'It depends directly on the official ClickUp API and on the request limits it imposes.',
+        'It is an independent, niche micro-product with a small base of organic users.',
+        'It only works in Chromium-based browsers, through the Chrome Web Store.',
+      ],
+    },
+    result: {
+      pt: 'v1.2.1 publicada e aprovada na revisão oficial da Chrome Web Store, com usuários ativos orgânicos e o ciclo completo de publicação, internacionalização e cobrança em produção.',
+      en: 'v1.2.1 published and approved in the official Chrome Web Store review, with active organic users and the full cycle of publishing, internationalization and billing in production.',
+    },
+    tech: ['Chrome Extension (Manifest V3)', 'JavaScript/TypeScript', 'ClickUp API', 'ExtensionPay', 'Stripe'],
+    // Sem githubUrl: não há repositório público (conferido em 2026-12-17).
+    store: 'https://chromewebstore.google.com/detail/list-pdf-export-for-click/mcgpcpghdocfgbmpbhffgbiehhjjbnpc',
+    figure: {
+      kind: 'flow',
+      alt: {
+        pt: 'Diagrama do fluxo: lista do ClickUp, API oficial do ClickUp, extensão que processa os dados no navegador e relatório PDF gerado localmente.',
+        en: 'Flow diagram: ClickUp list, official ClickUp API, extension that processes the data in the browser and PDF report generated locally.',
+      },
+      nodes: [
+        { title: { pt: 'Lista do ClickUp', en: 'ClickUp list' }, detail: { pt: 'A lista que a pessoa quer exportar', en: 'The list the user wants to export' } },
+        { title: { pt: 'API oficial do ClickUp', en: 'Official ClickUp API' }, detail: { pt: 'Consultada direto do navegador, com paginação e rate limit tratados', en: 'Called straight from the browser, with pagination and rate limit handled' } },
+        { title: { pt: 'Extensão (Manifest V3)', en: 'Extension (Manifest V3)' }, detail: { pt: 'Processa os dados no navegador, sem servidor intermediário', en: 'Processes the data in the browser, with no server in between' } },
+        { title: { pt: 'Relatório PDF', en: 'PDF report' }, detail: { pt: 'Gerado localmente', en: 'Generated locally' } },
+      ],
+    },
+    featured: true,
+  },
   {
     id: 'sinalcerto-app',
     title: 'SinalCerto',
@@ -209,103 +377,6 @@ export const projects: Project[] = [
         en: 'The Domain (entities and repository contracts) sits at the center: Application and Infrastructure depend on it, and it depends on nothing.',
       },
     },
-  },
-  {
-    id: 'sp156-mcp',
-    title: 'sp156-mcp',
-    badge: { pt: 'v0.2.0', en: 'v0.2.0' },
-    badgeTone: 'ok',
-    tagline: {
-      pt: 'Servidor MCP que responde perguntas sobre os pedidos do SP156 a partir dos dados públicos.',
-      en: 'MCP server that answers questions about SP156 requests from the public data.',
-    },
-    summary: {
-      pt: 'Um servidor MCP não oficial que deixa um assistente de IA, como o Claude, responder perguntas sobre os pedidos feitos à central de atendimento da Prefeitura de São Paulo (SP156), a partir da planilha pública. Ele roda no computador de quem usa, sobre um banco sem endereços, e toda resposta vem com as ressalvas dos dados. Não tem vínculo com a Prefeitura nem com a Prodam.',
-      en: 'An unofficial MCP server that lets an AI assistant, such as Claude, answer questions about the requests made to the São Paulo City Hall service center (SP156), based on the public spreadsheet. It runs on the user’s own computer, over a database without addresses, and every answer comes with the data caveats. It has no link to the City Hall or to Prodam.',
-    },
-    problem: {
-      pt: 'Os dados abertos do SP156 vêm em planilhas XLSX enormes (742.904 linhas só no 1º trimestre de 2025). O objetivo é permitir que um assistente de IA responda perguntas agregadas sobre os pedidos, sempre com as ressalvas dos dados.',
-      en: 'The SP156 open data comes as huge XLSX spreadsheets (742,904 rows in Q1 2025 alone). The goal is to let an AI assistant answer aggregate questions about the requests, always with the data caveats attached.',
-    },
-    decisions: {
-      pt: [
-        'Privacidade por esquema: o banco SQLite não tem colunas de endereço nem de coordenadas, e um teste verifica isso (ADR 0002).',
-        'Sem deduplicação: não há ID de protocolo e 56,47% das linhas (419.529 de 742.904) repetem outra linha idêntica nas 10 colunas guardadas; só 323.375 combinações são distintas. A contagem é de linhas registradas, não de pessoas ou problemas (ADR 0003).',
-        'Servidor MCP local, por stdio, com o banco aberto só para leitura e 3 ferramentas: descrever_dataset, contar_pedidos e tempo_ate_finalizar.',
-        'Toda resposta traz as ressalvas dos dados no campo limitacoes, e grupos com menos de 5 pedidos vão para "outros (agrupados)".',
-        'Entrada estrita: filtro com valor que não existe vira erro com sugestão, e parâmetro desconhecido é recusado.',
-        'Escrita segura: a ingestão nunca sobrescreve o destino e grava em um arquivo temporário renomeado só no fim.',
-        'Fluxo spec, testes e implementação, com 8 ADRs e CI no GitHub Actions.',
-      ],
-      en: [
-        'Privacy by schema: the SQLite database has no address or coordinate columns, and a test checks it (ADR 0002).',
-        'No deduplication: there is no protocol ID and 56.47% of rows (419,529 of 742,904) repeat another identical row across the 10 stored columns; only 323,375 combinations are distinct. Counts are of registered rows, not people or problems (ADR 0003).',
-        'Local MCP server over stdio, with the database opened read-only and 3 tools: descrever_dataset, contar_pedidos and tempo_ate_finalizar.',
-        'Every answer carries the data caveats in the limitacoes field, and groups with fewer than 5 requests go into "outros (agrupados)" (others, grouped).',
-        'Strict input: a filter value that does not exist becomes an error with a suggestion, and an unknown parameter is rejected.',
-        'Safe writes: ingestion never overwrites the destination and writes to a temporary file renamed only at the end.',
-        'Spec, tests, then implementation, with 8 ADRs and CI on GitHub Actions.',
-      ],
-    },
-    // Fonte: README, seções "O que NÃO está verificado" e "Limitações dos dados" (conferido em 2026-11-29, v0.2.0).
-    limits: {
-      pt: [
-        'Tudo foi verificado em um único arquivo (1º trimestre de 2025): formato, colunas, valores e amostra de privacidade. Os outros trimestres ainda não foram ingeridos.',
-        'Não há servidor hospedado: cada pessoa gera o próprio banco a partir da planilha e aponta o próprio cliente MCP para ele.',
-        'Testado com processo real e JSON-RPC cru, e no Claude Code 2.1.325, onde só a ferramenta contar_pedidos foi chamada. A configuração do Claude Desktop não foi testada.',
-        'A proteção de privacidade vem do esquema (a coluna de endereço não existe no banco). O teste de valores é uma amostra, não uma verificação exaustiva.',
-        'O status é um retrato de data desconhecida. Pedidos de janeiro a março de 2025 ainda abertos meses depois mostram que o tempo até finalizar tem censura, então qualquer média desse tempo é enviesada.',
-        'Os dados só registram solicitações feitas pela população. O volume de pedidos não mede os serviços executados nem os problemas existentes na cidade.',
-      ],
-      en: [
-        'Everything was verified on a single file (Q1 2025): format, columns, values and the privacy sample. The other quarters have not been ingested yet.',
-        'There is no hosted server: each person builds their own database from the spreadsheet and points their own MCP client at it.',
-        'Tested with a real process and raw JSON-RPC, and in Claude Code 2.1.325, where only the contar_pedidos tool was called. The Claude Desktop setup was not tested.',
-        'The privacy protection comes from the schema (the address column does not exist in the database). The value test is a sample, not an exhaustive check.',
-        'The status is a snapshot of unknown date. Requests from January to March 2025 still open months later show that time-to-close is censored, so any average of that time is biased.',
-        'The data only records requests made by the public. Request volume does not measure services performed or problems that exist in the city.',
-      ],
-    },
-    result: {
-      pt: 'v0.2.0: Marco 1 (ingestão do XLSX para SQLite, sem endereços) e Marco 2 (servidor MCP) concluídos. Na demonstração, com o 1º trimestre de 2025, Lixo e limpeza teve 79.632 pedidos, 62,6% deles de entulho e grandes objetos (49.827), e a mediana até finalizar foi de 2 dias (p90 de 5 dias, em 78.434 pedidos finalizados). Próximo passo, em andamento: Marco 3, ingerir os trimestres de 2020 em diante.',
-      en: 'v0.2.0: Milestone 1 (XLSX ingestion into SQLite, without addresses) and Milestone 2 (MCP server) done. In the demo, with Q1 2025, the Lixo e limpeza (waste and cleaning) theme had 79,632 requests, 62.6% of them for debris and bulky items (49,827), and the median time to close was 2 days (p90 of 5 days, over 78,434 closed requests). Next step, in progress: Milestone 3, ingesting the quarters from 2020 onward.',
-    },
-    tech: ['C#', '.NET 10', 'MCP', 'SQLite', 'xUnit', 'ModelContextProtocol SDK', 'GitHub Actions'],
-    githubUrl: 'https://github.com/gabrielmramos-dev/sp156-mcp',
-    // Capa e demo vêm de docs/assets do repositório (capa.png e capa-en.png convertidas para WebP; demo.mp4 e demo-en.mp4 sem alteração).
-    cover: {
-      src: { pt: '/projects/sp156-capa.webp', en: '/projects/sp156-capa-en.webp' },
-      width: 1280,
-      height: 640,
-      alt: {
-        pt: 'Capa do sp156-mcp: 742.904 pedidos no 1º trimestre de 2025, 3 ferramentas MCP e mediana de 2 dias até finalizar em Lixo e limpeza, ao lado dos cinco temas mais pedidos.',
-        en: 'sp156-mcp cover: 742,904 requests in Q1 2025, 3 MCP tools and a 2-day median time to close for Lixo e limpeza (waste and cleaning), next to the five most requested themes.',
-      },
-    },
-    demoVideo: {
-      src: { pt: '/projects/sp156-demo.mp4', en: '/projects/sp156-demo-en.mp4' },
-      poster: { pt: '/projects/sp156-capa.webp', en: '/projects/sp156-capa-en.webp' },
-      width: 1920,
-      height: 1080,
-      caption: {
-        pt: 'Demonstração de 58 segundos, sem som, com respostas reais do servidor: o total de pedidos por status, os temas mais pedidos, o que mais se pede em Lixo e limpeza, o tempo até finalizar e as ressalvas que acompanham cada resposta.',
-        en: '58-second demo, no sound, with real server answers: total requests by status, the most requested themes, what is most requested in Lixo e limpeza (waste and cleaning), time to close, and the caveats that come with every answer.',
-      },
-    },
-    figure: {
-      kind: 'flow',
-      alt: {
-        pt: 'Diagrama do pipeline: planilha XLSX do SP156, comando ingerir, banco SQLite sem endereços e o servidor MCP local que responde a um assistente de IA.',
-        en: 'Pipeline diagram: SP156 XLSX spreadsheet, the ingest command, a SQLite database without addresses and the local MCP server that answers an AI assistant.',
-      },
-      nodes: [
-        { title: { pt: 'Planilha XLSX do SP156', en: 'SP156 XLSX spreadsheet' }, detail: { pt: '742.904 linhas no 1º trimestre de 2025', en: '742,904 rows in Q1 2025' } },
-        { title: { pt: 'Comando ingerir', en: 'Ingest command' }, detail: { pt: 'C#; descarta endereço e coordenadas', en: 'C#; drops address and coordinates' } },
-        { title: { pt: 'Banco SQLite', en: 'SQLite database' }, detail: { pt: 'Gravado em arquivo temporário e renomeado só no fim', en: 'Written to a temporary file and renamed only at the end' } },
-        { title: { pt: 'Servidor MCP', en: 'MCP server' }, detail: { pt: 'Local, por stdio: 3 ferramentas, respostas com as ressalvas', en: 'Local, over stdio: 3 tools, answers with the caveats' } },
-      ],
-    },
-    featured: true,
   },
   {
     id: 'asyncflow',

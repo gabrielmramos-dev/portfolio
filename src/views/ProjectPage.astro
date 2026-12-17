@@ -50,9 +50,9 @@ const image = lang === 'pt' ? `/og/projetos/${project.id}.png` : `/og/en/project
     <section class="glossary" aria-labelledby="glossario">
       <h2 id="glossario">{copy.glossary}</h2>
       <dl>
-        {[...used].sort().map((key) => (
+        {[...used].sort((a, b) => a.localeCompare(b, lang)).map((key) => (
           <>
-            <dt>{key}</dt>
+            <dt>{key.charAt(0).toUpperCase() + key.slice(1)}</dt>
             <dd>{terms[key][lang]}</dd>
           </>
         ))}

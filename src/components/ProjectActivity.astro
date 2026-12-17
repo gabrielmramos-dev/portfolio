@@ -29,9 +29,9 @@ const copy = {
 }[lang];
 
 const rows = await Promise.all(
-  visibleProjects.map(async (project) => ({
-    project,
-    commit: await getLastCommit(project.githubUrl),
+  visibleProjects.flatMap(({ githubUrl }) => (githubUrl ? [githubUrl] : [])).map(async (githubUrl) => ({
+    githubUrl,
+    commit: await getLastCommit(githubUrl),
   })),
 );
 
@@ -52,10 +52,10 @@ const formatDate = (iso: string) =>
   </div>
   <p class="section-note">{copy.intro}</p>
   <ul class="activity-list" role="list">
-    {rows.map(({ project, commit }) => (
+    {rows.map(({ githubUrl, commit }) => (
       <li>
-        <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" class="activity-repo">
-          {project.githubUrl.split('/').pop()}<span class="sr-only">{ui[lang].newTab}</span>
+        <a href={githubUrl} target="_blank" rel="noopener noreferrer" class="activity-repo">
+          {githubUrl.split('/').pop()}<span class="sr-only">{ui[lang].newTab}</span>
         </a>
         {commit ? (
           <span class="activity-commit">

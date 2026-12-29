@@ -15,7 +15,7 @@ export const education = {
   institution: { pt: 'Universidade Braz Cubas', en: 'Braz Cubas University' },
   course: { pt: 'Análise e Desenvolvimento de Sistemas', en: 'Systems Analysis and Development' },
   status: { pt: 'Cursando', en: 'In progress' },
-  expectedCompletion: { pt: 'conclusão prevista em julho de 2027', en: 'expected completion July 2027' },
+  expectedCompletion: { pt: 'conclusão prevista em agosto de 2027', en: 'expected completion August 2027' },
   currentTerm: null as Subject['term'] | null,
   currentLabel: { pt: 'Cursando', en: 'In progress' },
   optionalLabel: { pt: 'optativa', en: 'elective' },
